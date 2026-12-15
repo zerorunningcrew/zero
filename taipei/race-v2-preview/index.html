@@ -726,5 +726,35 @@ MAPDRAW();LOAD3D();
 
 }
 </script>
+
+<script>
+(function(){
+const C=window.COURSE;if(!C)return;
+const panel=document.createElement('section');panel.id='zeroGps';panel.style.cssText='position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 85px);z-index:9999;width:min(310px,calc(100vw - 24px));color:#fff;font:13px system-ui;pointer-events:auto';
+panel.innerHTML='<button id="zgToggle" style="float:right;background:#111;color:white;border:1px solid #777;border-radius:22px;padding:10px 15px;font:600 12px system-ui">◎ LIVE GPS</button><div id="zgBody" hidden style="clear:both;background:#14191fee;border:1px solid #56616e;border-radius:14px;padding:15px;margin-top:8px;box-shadow:0 8px 30px #0007"><small style="color:#a8b9ca">RACE LOCATION / '+C.CRS.name+' · BETA</small><div id="zgKm" style="font:700 32px system-ui;margin:8px 0">— KM</div><div id="zgPlace" style="font-weight:600">尚未定位</div><p id="zgStatus" aria-live="polite">開啟定位，查看你目前接近的賽道路段。</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="zgStart">開啟 GPS</button><button id="zgTest">模擬測試</button><button id="zgStop">停止</button></div><div id="zgSim" hidden style="margin-top:12px"><label>模擬公里數 <input id="zgRange" type="range" min="0" max="'+C.DIST+'" step=".1" value="0" style="width:100%"></label><button id="zgOff">測試偏離路線</button></div><p style="font-size:11px;color:#b9c4d0">示意賽道，非官方 GPS 測量；定位只在本機處理。需保持網頁開啟，不是官方計時或導航。</p></div>';
+document.body.appendChild(panel);const $=id=>document.getElementById(id);panel.querySelectorAll('button:not(#zgToggle)').forEach(b=>b.style.cssText='background:#273444;color:white;border:1px solid #697887;border-radius:8px;padding:8px;font:inherit;cursor:pointer');
+let watch=null,previous=null,timer=null,mode='',lastFix=0;
+function match(lat,lon,acc,prev){
+const kx=111320*Math.cos(lat*Math.PI/180),ky=110574;
+const q=C.R.slice(1).map((b,j)=>{const a=C.R[j],x=(a[1]-lon)*kx,y=(a[0]-lat)*ky,u=(b[1]-a[1])*kx,v=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(x*u+y*v)/(u*u+v*v||1)));return {d:Math.hypot(x+t*u,y+t*v),km:C.KM[j]+t*(C.KM[j+1]-C.KM[j])}});
+q.sort((a,b)=>a.d-b.d);const near=q.filter(p=>p.d<=q[0].d+Math.max(15,Math.min(acc,45)));let best=q[0];
+if(prev!==null){const plausible=near.filter(p=>Math.abs(p.km-prev)<.35);if(plausible.length)best=plausible.sort((a,b)=>a.d-b.d)[0];}
+const ambiguous=near.some(p=>Math.abs(p.km-best.km)>.45)&&!(prev!==null&&Math.abs(best.km-prev)<.35);
+return {...best,ambiguous};
+}
+function point(k){let j=1;while(j<C.KM.length-1&&C.KM[j]<k)j++;const t=(k-C.KM[j-1])/(C.KM[j]-C.KM[j-1]||1);return C.R[j-1].map((v,i)=>v+t*(C.R[j][i]-v));}
+function render(lat,lon,acc){const m=match(lat,lon,acc,previous);const prefix=mode==='test'?'模擬 · ':'';lastFix=Date.now();
+if(!Number.isFinite(acc)||acc>65||m.d>Math.max(80,acc*1.5)||m.ambiguous){$('zgKm').textContent='— KM';$('zgPlace').textContent=acc>65?'GPS 訊號不佳':m.d>Math.max(80,acc*1.5)?'不在賽道附近':'重疊路段，暫無法判定';$('zgStatus').textContent=prefix+'定位精度約 ±'+Math.round(acc)+' m · 距示意賽道 '+Math.round(m.d)+' m';return;}
+previous=m.km;const pins=C.PINS.slice().sort((a,b)=>a[0]-b[0]);const p=pins.filter(p=>p[0]<=m.km+.15).pop()||pins[0];$('zgKm').textContent='約 '+m.km.toFixed(2)+' KM';$('zgPlace').textContent=p[1]+' 路段附近';$('zgStatus').textContent=prefix+'GPS ±'+Math.round(acc)+' m · 距示意賽道 '+Math.round(m.d)+' m';
+const me=$('me'),route=$('rtDone');if(me&&route){const svg=me.ownerSVGElement;const poly=svg.querySelector('.rt');if(poly){const pts=poly.points;let j=1;while(j<C.KM.length-1&&C.KM[j]<m.km)j++;const t=(m.km-C.KM[j-1])/(C.KM[j]-C.KM[j-1]||1);const a=pts.getItem(j-1),b=pts.getItem(j);me.setAttribute('transform','translate('+(a.x+t*(b.x-a.x))+' '+(a.y+t*(b.y-a.y))+')');me.hidden=false;}}if(window.COURSE3D)window.COURSE3D.setMe(m.km);
+}
+function stop(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;clearInterval(timer);timer=null;previous=null;mode='';$('zgSim').hidden=true;$('zgKm').textContent='— KM';$('zgPlace').textContent='定位已停止';$('zgStatus').textContent='可重新開啟 GPS 或模擬測試。';}
+$('zgToggle').onclick=()=>{$('zgBody').hidden=!$('zgBody').hidden};$('zgStop').onclick=stop;
+$('zgStart').onclick=()=>{stop();if(!isSecureContext||!navigator.geolocation){$('zgStatus').textContent='需要 HTTPS 與支援定位的瀏覽器。';return;}mode='live';$('zgPlace').textContent='正在取得定位…';$('zgStatus').textContent='請允許精確位置權限';watch=navigator.geolocation.watchPosition(p=>{if(mode!=='live')return;if(Date.now()-p.timestamp>15000)return;render(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},e=>{if(mode!=='live')return;$('zgKm').textContent='— KM';$('zgPlace').textContent='定位不可用';$('zgStatus').textContent=e.code===1?'請在瀏覽器設定允許定位':e.code===3?'定位逾時，請移至戶外':'暫時無法取得位置';},{enableHighAccuracy:true,maximumAge:0,timeout:15000});lastFix=Date.now();timer=setInterval(()=>{if(Date.now()-lastFix>20000){$('zgKm').textContent='— KM';$('zgPlace').textContent='等待新 GPS 訊號';previous=null;}},3000);};
+function sim(){const k=+$('zgRange').value;previous=k;render(...point(k),8);}
+$('zgTest').onclick=()=>{stop();mode='test';$('zgSim').hidden=false;sim()};$('zgRange').oninput=sim;$('zgOff').onclick=()=>{previous=null;const p=point(+$('zgRange').value);render(p[0]+.04,p[1]+.04,8)};
+window.addEventListener('pagehide',stop);
+})();
+</script>
 </body>
 </html>
