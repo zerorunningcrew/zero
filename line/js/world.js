@@ -81,7 +81,7 @@ DOORS.about = () => { esc(); const ev = nextEvent(), d = ev && md(ev.date), easy
   lay('about', h('div', { className: 'n1' }, h('img', { src: 'img/n-all.jpg', alt: '晚上，大家在路燈下一起跑' }), h('div', {}, h('h3', { textContent: '一個人來，\n也可以。' }), h('p', { textContent: '這裡每個人，都有第一次。' }))),
     h('div', { className: 'n2' }, h('h4', { textContent: ev ? `最近一場，${ev.name}` : '最近一場' }), h('b', { className: 'nd', textContent: ev ? d.s : '還在排' }),
       ev ? h('ul', {}, row('時間', `週${d.w} ${ev.time || '，幾點還沒定'}`), row('多遠', ev.distance), row('在哪', ev.place || '還沒公布，會先在這裡說', ev.place && (() => visit(mapUrl(ev)))), row('費用', '免費'), row('帶什麼', '跑鞋、水、手機'), row('誰會去', who, who && (() => into('going')))) : h('p', { textContent: '排好會先在這裡說。' }),
-      ev ? h('div', { className: 'n2b' }, notYet(ev) ? xgo('我想去', () => { goPick.first = true; into('going'); }) : xgo('報名', () => visit(get('links').報名連結)), xgo('揪朋友一起', invite, 'w')) : null, notYet(ev) ? h('p', { textContent: `${mdOf2(ev.open)} 開放報名。先說一聲，開了再來留位子。` }) : null,
+      ev ? h('div', { className: 'n2b' }, notYet(ev) ? xgo('我想去', () => { goPick.first = true; into('going'); }) : xgo('報名', () => visit(get('links').報名連結)), xgo('揪朋友一起', invite, 'w')) : null, notYet(ev) ? h('p', { textContent: `${openSay(ev)}。先說一聲，開了再來留位子。` }) : null,
       ev && easy ? h('p', { className: 'ne2' }, h('b', { textContent: '想先跑短一點的？' }), `${easy.name}${easy.distance ? ' ' + easy.distance : ''}${easy.ok ? `，${md(easy.date).s}。` : '，定了會在這裡說。'}`) : null),
     h('div', { className: 'n3' }, h('h4', { textContent: '你可能在想' }), FEARS.map(([i, t, p, alt]) => h('section', {}, h('img', { src: i, alt, loading: 'lazy' }), h('h3', { textContent: t }), h('p', { textContent: p })))),
     h('div', { className: 'qa' }, h('h4', { textContent: '還有這些' }), ASKED.map(([q, a]) => h('details', {}, h('summary', { textContent: q }), h('p', { textContent: a })))),
@@ -108,13 +108,14 @@ const showEvent = pal => { esc(); const ev = pal ? nextEvent() : soonEvent(), d 
   const now = !ev ? null : ev.off ? '停跑，不延期' : n > 1 ? null : ev.go ? '照跑' : '目前沒有停跑';
   const share = c => xgo('傳給朋友', x => send_(x), c), join = c => ev.off ? xgo('看下一場', () => { LIVE.open(LINKS.報名連結); }, c) : notYet(ev) || n < 1 ? xgo(n < 1 ? '誰會去' : '我也要去', () => open_('going'), c) : xgo('去報名', () => visit(LINKS.報名連結), c);
   lay('inv', h('div', { className: 'vh' }, h('img', { src: `img/${evPic(ev)}.jpg`, alt: '' }), h('span', { textContent: !ev ? 'ZERO，台北的跑團' : n < 1 ? '就是今天' : n < 2 ? '明天見' : '下一場' }), h('h3', { textContent: ev ? ev.name : '下一場還在排' }), ev ? h('b', { textContent: `${d.s}（${d.w}）${ev.time || ''}` }) : null),
-    ev ? h('ul', { className: 'vl' + (ev.off ? ' off' : '') }, row(n < 1 ? '今天' : n < 2 ? '明天' : '這場', now), row('玩什麼', ev.teach), row('多遠', ev.distance), row('在哪', ev.place || '還沒公布，會先在這裡說', ev.place && (() => visit(mapUrl(ev)))), row('費用', '免費'), row('帶什麼', '跑鞋、水、手機'), row('報名', n < 0 ? '' : notYet(ev) ? `${mdOf2(ev.open)} 開放` : '現在可以報名')) : h('ul', { className: 'vl' }, h('li', { className: 'one' }, '排好會先在這裡說。你想去哪裡跑？')),
+    ev ? h('ul', { className: 'vl' + (ev.off ? ' off' : '') }, row(n < 1 ? '今天' : n < 2 ? '明天' : '這場', now), row('玩什麼', ev.teach), row('多遠', ev.distance), row('在哪', ev.place || '還沒公布，會先在這裡說', ev.place && (() => visit(mapUrl(ev)))), row('費用', '免費'), row('帶什麼', '跑鞋、水、手機'), row('報名', n < 0 ? '' : notYet(ev) ? (ev.open ? `${mdOf2(ev.open)} 開放` : '還沒開放，會先在這裡說') : '現在可以報名')) : h('ul', { className: 'vl' }, h('li', { className: 'one' }, '排好會先在這裡說。你想去哪裡跑？')),
     h('div', { className: 'vb' }, !ev ? [xgo('我想去⋯⋯', () => open_('note', 'wish')), share('w')] : pal ? [share(''), join('w')] : ev.off ? [join('')] : [join(''), share('w')], ev && !ev.off ? h('small', { textContent: '朋友會收到這場的照片、日期和玩法。' }) : null));
 };
 DOORS.invite = () => showEvent(true); DOORS.event = () => showEvent(false);
 const mapUrl = ev => 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: 1, query: ev.place });
 /* 還沒開放報名 */
-const notYet = ev => !!(ev?.open && daysTo(ev.open) > 0), mdOf2 = s => s.split('-').slice(1).map(Number).join('/');
+/* 沒填開放報名日，就當作還沒開放 */
+const notYet = ev => !!ev && (!ev.open || daysTo(ev.open) > 0), openSay = ev => ev.open ? `${mdOf2(ev.open)} 開放報名` : '還沒開放報名，會先在這裡說', mdOf2 = s => s.split('-').slice(1).map(Number).join('/');
 /* 加到行事曆：開 Google 日曆，先填好 */
 const calUrl = ev => { const [H, M] = (ev.time || '9:00').replace(/[^\d:]/g, '').split(':').map(Number), day = ev.date.replaceAll('-', ''), p = n => String(n).padStart(2, '0'); return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `ZERO ${ev.name}`, dates: `${day}T${p(H || 9)}${p(M || 0)}00/${day}T${p(Math.min(23, (H || 9) + 2))}${p(M || 0)}00`, ctz: 'Asia/Taipei', location: ev.place || '', details: '帶跑鞋、水、手機。到了跟 Crew 說一聲。' }); };
 /* 更多：只放外面選單沒有的。一個主角、兩個次要、三個小字，一個畫面看完 */
