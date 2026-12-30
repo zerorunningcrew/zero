@@ -1,7 +1,7 @@
 /* ZERO 的 LINE：小網頁的後台＋兩頁選單。
    通行碼不要寫在這裡。放在「專案設定 → 指令碼屬性」，名稱填 LINE_TOKEN。
    第一次用：執行 setup → 部署成網頁應用程式 → 執行 setupMenus */
-const LIFF_ID = '';                                              // LINE Developers 給的 LIFF ID
+const LIFF_ID = '2013491082-HUzTAJFZ';                                              // LINE Developers 給的 LIFF ID
 const LIFF_URL = 'https://miniapp.line.me/';
 
 /* ---------- 試算表 ---------- */
