@@ -1,0 +1,26 @@
+# 照試算表的場次，自動畫 LINE 選單大圖、排好哪天放哪一張。沒有新東西就不會動
+name: LINE banner
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["line/config.js", "line/tool/**"]
+permissions:
+  contents: write
+concurrency:
+  group: line-banner
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra && pip install --quiet --break-system-packages playwright
+      - run: python3 line/tool/draw.py
+      - run: |
+          git add -A line/menu
+          git diff --cached --quiet && exit 0
+          git config user.name "zero-line" && git config user.email "zero-line@users.noreply.github.com"
+          git commit -qm "LINE 選單大圖：照場次更新"
+          git pull --rebase -q && git push -q
