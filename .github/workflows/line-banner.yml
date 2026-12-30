@@ -16,10 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra && pip install --quiet --break-system-packages playwright
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra && pip install --quiet --break-system-packages playwright pillow
       - run: python3 line/tool/draw.py
       - run: |
-          git add -A line/menu
+          mkdir -p line/pic && git add -A line/menu line/pic
           git diff --cached --quiet && exit 0
           git config user.name "zero-line" && git config user.email "zero-line@users.noreply.github.com"
           git commit -qm "LINE 選單大圖：照場次更新"

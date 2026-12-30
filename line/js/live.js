@@ -1,7 +1,9 @@
 /* ---- 接 LINE 和後台 ---- 頁面本身在別的檔，這裡只管登入、讀資料、送資料 */
 const OA = '@804fgkze', ADD = 'https://line.me/R/ti/p/' + OA;
 const oops = (say, code) => Object.assign(new Error(say), { say, code });
-let S0 = null, ready = null, stack = [];
+let S0 = null, ready = null, stack = [], asked = 0, got = 0, live = null;
+const KEEP = 'zero-state-v1', mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const BLANK = () => ({ events: eventsNow, today: null, moods: [0, 0, 0, 0, 0, 0], moodMine: null, unlock: [], list: [], me: { no: '', runs: 0, km: 0, tags: [], got: {}, old: false }, host: { now: null, pos: 0, past: [] } });
 /* 這幾頁要知道你是誰才打得開；note、brand 送出時才需要 */
 const NEED = ['going', 'tag', 'together', 'checkin'];
 const Q = new URLSearchParams(location.search);
@@ -18,7 +20,7 @@ async function login() {
 }
 /* 跟後台講話。通行證過期就重新登入一次 */
 async function call(act, body = {}) {
-  await login(); let r;
+  await login(); let r; const n = ++asked;
   try {
     const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
     r = await (await fetch(CONFIG.API, { method: 'POST', body: JSON.stringify({ act, token: liff.getIDToken(), ...body }), signal: c.signal })).json(); clearTimeout(t);
@@ -30,12 +32,18 @@ async function call(act, body = {}) {
   }
   try { sessionStorage.removeItem('zero-re'); } catch (e) {}
   if (r.err) throw oops(r.err);
-  if (r.state) take(r.state); return r;
+  if (r.state && n > got) { got = n; take(r.state); mem.set(KEEP, { ...r.state, today: null, moodMine: null }); } return r;
 }
 function take(s) {
   S0 = s; eventsNow = s.events; LIVE.list = s.list; LIVE.tog = { ...s.me, tags: (s.me.tags || []).map(t => ({ ...t, line: t.mood == null ? '' : MOODS[t.mood] + '。' })), host: s.host }; LIVE.today = s.today; LIVE.moods = s.moods; LIVE.moodMine = s.moodMine; LIVE.unlock = s.unlock || [];
 }
-const load = async () => S0 || (await call('state', { k: Q.get('k') || '' }), S0);
+/* 先用上次記得的畫面，背後再問一次新的。有變才重畫，正在打字就不動 */
+const load = () => live ??= call('state', { k: Q.get('k') || '' }).then(() => S0).catch(e => { live = null; throw e; });
+const bare = s => s && JSON.stringify([s.events, s.list, s.me, s.host]);
+async function renew() {
+  const was = bare(S0); await load(); const [n, a] = stack.at(-1) || []; if (bare(S0) === was || !(NEED.includes(n) || ['about', 'back'].includes(n)) || n === 'checkin') return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return; const y = $('ov').scrollTop; DOORS[n](a); $('ov').scrollTop = y;
+}
 
 const LIVE = {
   list: [], unlock: [], tog: {}, today: null, moods: [0, 0, 0, 0, 0, 0], moodMine: null,
@@ -85,7 +93,10 @@ const sorry = (t, again) => lay('secret', h('div', { className: 'sorry' }, h('h3
 async function show_(name, arg) {
   if (!DOORS[name]) name = 'home';
   if (NEED.includes(name)) {
-    if (!S0) { $('ov').hidden = true; $('boot').hidden = false; const slow = setTimeout(() => $('bootsay').textContent = '在找你的資料', 1200); try { await load(); } catch (e) { $('boot').hidden = true; return sorry(e.say || '打不開，等一下再試。', e.code === 'soon' ? null : () => show_(name, arg)); } finally { clearTimeout(slow); $('bootsay').textContent = ''; } }
+    if (name !== 'checkin') { let known = true; if (!S0) { const m = mem.get(KEEP); known = !!m; if (eventsNow && m) m.events = eventsNow; take(m || BLANK()); }
+      $('boot').hidden = true; DOORS[name](arg); if (!known) flash('在找你的紀錄', 9000);
+      return renew().then(() => { if (!known) $('flash').hidden = true; }, e => { if (!known) { $('flash').hidden = true; if (stack.at(-1)?.[0] === name) sorry(e.say || '打不開，等一下再試。', e.code === 'soon' ? null : () => { S0 = null; show_(name, arg); }); } }); }
+    if (!live || !S0) { $('ov').hidden = true; $('boot').hidden = false; const slow = setTimeout(() => $('bootsay').textContent = '在找你的資料', 1200); try { await load(); } catch (e) { $('boot').hidden = true; return sorry(e.say || '打不開，等一下再試。', e.code === 'soon' ? null : () => show_(name, arg)); } finally { clearTimeout(slow); $('bootsay').textContent = ''; } }
     if (stack.at(-1)?.[0] !== name) return;
     if (name === 'checkin' && !LIVE.today) { $('boot').hidden = true; return sorry('報到要在現場掃 QR'); }
   }
@@ -99,19 +110,20 @@ window.onpopstate = async () => { if (stack.length < 2) return LIVE.close(); sta
 (async () => {
   /* LINE 打開時，要去哪一頁會包在 liff.state 裡 */
   const st = Q.get('liff.state'); if (st) new URLSearchParams(st.replace(/^[^?]*\?/, '')).forEach((v, k) => Q.set(k, v));
-  if (st || Q.get('code')) await boot().catch(() => {});
+  if (Q.get('code')) await boot().catch(() => {}); else boot().catch(() => {});
   await feed();
   const p = Q.get('p') || 'home'; stack = [[DOORS[p] ? p : 'home', Q.get('n') || undefined, 0]]; show_(...stack[0]);
   if (!NEED.includes(p)) load_quiet();
 })();
-/* 場次：先用上次記得的，再問試算表。畫面開著的時候有變，就換上新的 */
+/* 場次和內容：先用上次記得的，沒有就用網站上那份（GitHub 每三小時更新），同時問試算表。有變就換上新的 */
 async function feed() {
-  const KEY = 'zero-events-v1', use = L => { if (Array.isArray(L)) eventsNow = L; };
-  try { use(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-  if (!CONFIG.API) return;
-  const got = fetch(CONFIG.API).then(r => r.json()).then(d => { if (!Array.isArray(d.events)) return; const same = JSON.stringify(d.events) === JSON.stringify(eventsNow); use(d.events); try { localStorage.setItem(KEY, JSON.stringify(d.events)); } catch (e) {}
-    const [n, a] = stack.at(-1) || []; if (!same && ['invite', 'event', 'about', 'back'].includes(n)) DOORS[n](a); }).catch(() => {});
-  if (!eventsNow) await Promise.race([got, new Promise(r => setTimeout(r, 3500))]);
+  const KEY = 'zero-feed-v2', PAGES = ['invite', 'event', 'about', 'back', 'home', 'know']; let shown = '';
+  const use = d => { if (Array.isArray(d?.events)) eventsNow = d.events; if (d?.who?.length) STORY_ = d.who; if (d?.know?.length) KNOW = d.know; if (Array.isArray(d?.ig)) IG = d.ig; if (d?.pics) PICS = d.pics; };
+  const swap = d => { const now = JSON.stringify([d.events, d.know, d.pics || PICS, (d.ig || []).map(x => [x.id, x.t, x.s])]); use(d); if (now === shown) return; shown = now; const [n, a] = stack.at(-1) || []; if (PAGES.includes(n) && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) { const y = $('ov').scrollTop; DOORS[n](a); $('ov').scrollTop = y; } };
+  const m = mem.get(KEY); use(m); if (m) shown = JSON.stringify([m.events, m.know, m.pics || PICS, (m.ig || []).map(x => [x.id, x.t, x.s])]);
+  const base = fetch('menu/content.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { if (m) { PICS = d.pics || PICS; return; } swap(d); }).catch(() => {});
+  if (CONFIG.API) base.then(() => fetch(CONFIG.API)).then(r => r.json()).then(d => { if (!Array.isArray(d.events)) return; d.pics = PICS; swap(d); mem.set(KEY, d); }).catch(() => {});
+  if (!m) await Promise.race([base, new Promise(r => setTimeout(r, 900))]);
 }
 /* 不用登入的頁先開，登入過的人再補上真的人數 */
-async function load_quiet() { try { await boot(); if (liff.isLoggedIn()) { await load(); const [n] = stack.at(-1); if (['about', 'back'].includes(n)) DOORS[n](); } } catch (e) {} }
+async function load_quiet() { try { await boot(); if (liff.isLoggedIn()) { if (!S0) { const m = mem.get(KEEP); if (m) take({ ...m, events: eventsNow || m.events }); } await renew(); } (window.requestIdleCallback || setTimeout)(() => ['js/three.min.js', 'img/n-tag.jpg'].forEach(u => document.head.append(h('link', { rel: 'prefetch', href: u })))); } catch (e) {} }

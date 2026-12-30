@@ -13,6 +13,14 @@ const TABS = {
   紙條: ['時間', '種類', '選的', '內容', '名字', 'userId'],
   帶路: ['代號', '時間', '號碼', '名字', '點子一', '點子二', '狀態', 'userId', '辦過的那個'],
   投票: ['時間', '代號', 'userId', '選'],
+  認識ZERO: ['什麼時候', '大字', '小字', '照片', '放上去'],
+  跑步知識: ['標題', '內文', '照片', '連結', '連結的字', '放上去'],
+  IG: ['日期', '說明', '貼文', '放上去', '代號', '圖'],
+};
+/* 第一次建分頁時先放進去的內容，之後都在試算表改 */
+const SEED = {
+  認識ZERO: [['集合前十分鐘', '你到了，\n誰都不認識。', '先假裝看一下手機。', 'st-2', '是'], ['集合', '你先開口：\n「我第一次來。」', '「我也是。」', 'da-2', '是'], ['出發', '有人跑得快，\n有人邊跑邊聊。', '你選了聊天的那邊。', 'da-3', '是'], ['第三公里', '你發現，\n好像沒那麼喘。', '因為一直在講話。', 'da-4', '是'], ['終點', '跑完，\n一起拍張照。', '快的慢的，都在裡面。', 'st-3', '是'], ['跑完', '跑完了，\n沒有人要回家。', '有人說餓了，就一起去吃。', 'da-6', '是'], ['隔天', '照片來了，\n你在找自己。', '原來你跑步的時候在笑。', 'da-7', '是'], ['下一場', '換你問別人：\n「第一次來嗎？」', '這就是 ZERO。大家一起從零。', 'st-8', '是']],
+  跑步知識: [['腳步好重？', '每一步都像在踩水泥的話，步子小一點，踩快一點點。\n\n先數一下，一分鐘踩幾下。數到 160，就試試 168。不用硬追 180，那是別人的腳。\n\n這樣跑，膝蓋要扛的會少一點。', 'n-slow', '', '', '是'], ['我是不是跑太快？', '邊跑，邊講這句話：\n「等等跑完，我想去吃牛肉麵。」\n\n講得完，速度剛好。只剩「我…牛…」，太快了。\n\n慢下來，用走的也可以，沒有人會趕你。', 'go-town', '', '', '是'], ['跑前做什麼？', '剛下班，腳可能還在辦公室。先叫它起床：快走一下，抬抬膝蓋，腿前後甩一甩。身體熱熱的，就可以跑了。\n\n想拉筋也可以，一個地方不要拉超過一分鐘。拉太久，剛開始跑會有點使不上力。', 'go-morning', '', '', '是'], ['誰在出力？', '小腿。往前推，主要靠它。\n大腿前面。腳踩下去，是它把你撐住。\n手。它不是在划船，是在幫你站穩。', 'h-race', 'https://zero-anatomy-atlas.web.app/', '轉著看肌肉', '是'], ['會痛怎麼辦？', '會痛，今天就先停在這裡。\n\n走路也痛、有腫起來，或休息幾天還在痛，去看醫生或物理治療師。\n\n先休息，路不會跑掉。', 'st-2', '', '', '是']],
 };
 /* 跑滿幾場拿什麼。網頁 tag.js 的 LADDER 要一樣 */
 const NEED = { tag: [3, 'TAG'], band: [5, '頭帶'], route: [10, '帶路'], tee: [15, '跑衣'] };
@@ -27,6 +35,7 @@ function setup() {
     if (ss.getSheetByName(n)) return;
     const s = ss.insertSheet(n); s.getRange(1, 1, 1000, TABS[n].length).setNumberFormat('@');
     s.getRange(1, 1, 1, TABS[n].length).setValues([TABS[n]]).setFontWeight('bold'); s.setFrozenRows(1);
+    if (SEED[n]) { s.getRange(2, 1, SEED[n].length, TABS[n].length).setValues(SEED[n]); s.getRange(2, TABS[n].indexOf('放上去') + 1, 999, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['是', '先不要'], true).build()); }
     if (n === '場次') {
       s.appendRow(['外星抓人第二集', '2027-01-31', '9:00', '', '6 到 8K', '7', '2027-01-20', '腰旗被拔掉就變外星人，換你去抓別人。', '太空', 'SPACE MISSION EP.2', '是', '', 'ev2', code_(), '']);
       [['照片', Object.keys(PIC)], ['公開', ['是', '先不要']], ['狀態', ['照跑', '停跑']]].forEach(function (x) { s.getRange(2, TABS['場次'].indexOf(x[0]) + 1, 999, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(x[1], true).build()); });
@@ -50,7 +59,14 @@ function links_(ss) {
 let SS = null;
 const tab_ = n => (SS = SS || SpreadsheetApp.openById(props_().getProperty('SHEET'))).getSheetByName(n);
 /* 讀成一筆一筆，_r 是第幾列 */
-function rows_(n) { return tab_(n).getDataRange().getDisplayValues().slice(1).map(function (r, i) { const o = { _r: i + 2 }; TABS[n].forEach(function (k, j) { o[k] = r[j]; }); return o; }); }
+/* 只是看的時候，用一分鐘內讀過的，比較快。要寫東西時一定重讀 */
+let WRITE = false, MEMO = {};
+function rows_(n) {
+  if (MEMO[n]) return MEMO[n]; const c = CacheService.getScriptCache(); if (!WRITE) { const hit = c.get('r:' + n); if (hit) return MEMO[n] = JSON.parse(hit); }
+  const L = read_(n); if (!WRITE) { MEMO[n] = L; try { c.put('r:' + n, JSON.stringify(L), 60); } catch (e) {} } return L;
+}
+function wrote_() { SpreadsheetApp.flush(); MEMO = {}; CacheService.getScriptCache().removeAll(Object.keys(TABS).map(function (n) { return 'r:' + n; })); }
+function read_(n) { return tab_(n).getDataRange().getDisplayValues().slice(1).map(function (r, i) { const o = { _r: i + 2 }; TABS[n].forEach(function (k, j) { o[k] = r[j]; }); return o; }); }
 /* 開頭是 = + - @ 的字，試算表會當成公式，前面補一撇 */
 const safe_ = (s, n) => { s = String(s == null ? '' : s).slice(0, n || 300); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
 const add_ = (n, o) => { tab_(n).appendRow(TABS[n].map(function (k) { return o[k] == null ? '' : o[k]; })); };
@@ -68,7 +84,18 @@ const date_ = s => {
 
 /* ---------- 小網頁來問 ---------- */
 /* 場次是公開的，不用登入就能看。沒填「公開」的那幾場不會出來 */
-function doGet() { return ContentService.createTextOutput(JSON.stringify({ events: events_().map(pub_) })).setMimeType(ContentService.MimeType.JSON); }
+function doGet() { return ContentService.createTextOutput(JSON.stringify({ events: events_().map(pub_), who: who2_(), know: know_(), ig: ig_() })).setMimeType(ContentService.MimeType.JSON); }
+/* 照片可以填：網頁裡的檔名（像 da-2）、圖片網址、或 IG 貼文網址（最近 30 篇） */
+function pic_(v) {
+  v = String(v || '').trim(); const m = v.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|tv)\/([\w-]+)/);
+  if (m) { const r = has_('IG').find(function (x) { return x['貼文'].indexOf('/' + m[1]) > 0; }); return r ? 'ig:' + r['代號'] : ''; }
+  return /^https:\/\//.test(v) ? v : /^[\w-]+$/.test(v) ? 'img/' + v + '.jpg' : '';
+}
+const has_ = n => tab_(n) ? rows_(n) : [], on_ = n => has_(n).filter(function (r) { return yes_(r['放上去']); });
+const who2_ = () => on_('認識ZERO').filter(function (r) { return r['大字']; }).map(function (r) { return { w: r['什麼時候'], t: r['大字'], p: r['小字'], i: pic_(r['照片']) }; });
+const know_ = () => on_('跑步知識').filter(function (r) { return r['標題']; }).map(function (r) { return { t: r['標題'], p: r['內文'], i: pic_(r['照片']), u: /^https:\/\//.test(r['連結']) ? r['連結'] : '', b: r['連結的字'] }; });
+/* 全部 30 篇都給（別的分頁可能用到照片），s 是要不要出現在「最近的 ZERO」 */
+const ig_ = () => has_('IG').filter(function (r) { return r['代號']; }).map(function (r) { return { id: r['代號'], d: r['日期'], t: r['說明'], u: r['貼文'], src: r['圖'], s: yes_(r['放上去']) ? 1 : 0 }; });
 const pub_ = e => { const o = Object.assign({}, e); delete o._k; return o; };
 function doPost(e) {
   let out; try { out = handle_(JSON.parse(e.postData.contents)); } catch (x) { if (!x.say) console.error(x.stack || x); out = { err: x.say || '出了點問題，等一下再試。' }; }
@@ -92,7 +119,7 @@ function handle_(q) {
   const u = who_(q.token);
   if (q.act === 'state') return { state: state_(u, q.k) };
   const L = LockService.getScriptLock(); if (!L.tryLock(15000)) throw no_('現在很多人在按，再按一次。');
-  try { const keep = f(u, q); SpreadsheetApp.flush(); return keep || { state: state_(u, q.k) }; } finally { L.releaseLock(); }
+  try { WRITE = true; const keep = f(u, q); WRITE = false; wrote_(); return keep || { state: state_(u, q.k) }; } finally { L.releaseLock(); }
 }
 function events_() {
   return rows_('場次').filter(function (e) { return e['代號'] && e['活動'] && yes_(e['公開']) && date_(e['日期']); }).map(function (e) {
@@ -167,7 +194,7 @@ function vote_(u, q) {
 /* ---------- 兩頁選單 ----------
    哪天放哪張大圖，看 plan.json。那份是 GitHub 照試算表的場次自己畫、自己排的 */
 const MENUS = [{"size": {"width": 2500, "height": 1686}, "selected": true, "name": "ZERO 1 活動", "chatBarText": "看活動", "areas": [{"bounds": {"x": 1250, "y": 0, "width": 1250, "height": 250}, "action": {"type": "richmenuswitch", "richMenuAliasId": "zero-2", "data": "tab=2"}}, {"bounds": {"x": 0, "y": 250, "width": 2500, "height": 1036}, "action": {"type": "message", "label": "看這一場", "text": "外星抓人"}}, {"bounds": {"x": 0, "y": 1286, "width": 833, "height": 400}, "action": {"type": "uri", "label": "全部場次", "uri": "https://kplus-taipei.web.app/register#ticket"}}, {"bounds": {"x": 833, "y": 1286, "width": 834, "height": 400}, "action": {"type": "uri", "label": "揪朋友", "uri": "https://miniapp.line.me/LIFFID?p=invite"}}, {"bounds": {"x": 1667, "y": 1286, "width": 833, "height": 400}, "action": {"type": "message", "label": "看照片", "text": "看照片"}}]},
-  {"size": {"width": 2500, "height": 1686}, "selected": true, "name": "ZERO 2 ZERO", "chatBarText": "看活動", "areas": [{"bounds": {"x": 0, "y": 0, "width": 1250, "height": 250}, "action": {"type": "richmenuswitch", "richMenuAliasId": "zero-1", "data": "tab=1"}}, {"bounds": {"x": 0, "y": 250, "width": 1250, "height": 718}, "action": {"type": "uri", "label": "RECORD TAG", "uri": "https://miniapp.line.me/LIFFID?p=tag"}}, {"bounds": {"x": 1250, "y": 250, "width": 1250, "height": 718}, "action": {"type": "uri", "label": "一起從零", "uri": "https://miniapp.line.me/LIFFID?p=together"}}, {"bounds": {"x": 0, "y": 968, "width": 1250, "height": 718}, "action": {"type": "message", "label": "跑步知識", "text": "跑步知識"}}, {"bounds": {"x": 1250, "y": 968, "width": 1250, "height": 718}, "action": {"type": "uri", "label": "更多", "uri": "https://miniapp.line.me/LIFFID?p=home"}}]}];
+  {"size": {"width": 2500, "height": 1686}, "selected": true, "name": "ZERO 2 ZERO", "chatBarText": "看活動", "areas": [{"bounds": {"x": 0, "y": 0, "width": 1250, "height": 250}, "action": {"type": "richmenuswitch", "richMenuAliasId": "zero-1", "data": "tab=1"}}, {"bounds": {"x": 0, "y": 250, "width": 1250, "height": 718}, "action": {"type": "uri", "label": "RECORD TAG", "uri": "https://miniapp.line.me/LIFFID?p=tag"}}, {"bounds": {"x": 1250, "y": 250, "width": 1250, "height": 718}, "action": {"type": "uri", "label": "一起從零", "uri": "https://miniapp.line.me/LIFFID?p=together"}}, {"bounds": {"x": 0, "y": 968, "width": 1250, "height": 718}, "action": {"type": "uri", "label": "跑步知識", "uri": "https://miniapp.line.me/LIFFID?p=know"}}, {"bounds": {"x": 1250, "y": 968, "width": 1250, "height": 718}, "action": {"type": "uri", "label": "更多", "uri": "https://miniapp.line.me/LIFFID?p=home"}}]}];
 const RAW = 'https://raw.githubusercontent.com/zerorunningcrew/zero/main/line/menu/', HERO = 1;
 const API = 'https://api.line.me/v2/bot/', DATA = 'https://api-data.line.me/v2/bot/';
 function call_(method, url, body, type) {
@@ -212,10 +239,24 @@ function setupMenus() {
 }
 /* 自己跑：補新場次的報到連結，該換大圖就換，不用換就什麼都不做 */
 function auto() {
-  links_(tab_('場次').getParent());
+  links_(tab_('場次').getParent()); try { igSync_(); } catch (e) { console.error('IG：' + e.message); }
   const b = bannerNow_(), old = props_().getProperty('ZERO_PAGE1'); if (props_().getProperty('ZERO_FILE') === b.file) return;
   const id = make_(page_(0, b), raw_(b.file).getBlob().getBytes(), '新的大圖'); alias_(0, id); must_(call_('post', API + 'user/all/richmenu/' + id), '設成預設');
   props_().setProperties({ ZERO_FILE: b.file, ZERO_PAGE1: id }); if (old) call_('delete', API + 'richmenu/' + old);
 }
+/* ---------- IG ----------
+   指令碼屬性放 IG_TOKEN 才會動。每三小時抓最近 30 篇，新的自己加進「IG」分頁。
+   你改過的「說明」「放上去」不會被蓋掉。通行碼 60 天到期，這裡每週自己換新 */
+function igSync_(now) {
+  const P = props_(), token = P.getProperty('IG_TOKEN'); if (!token || !tab_('IG')) return; const t = Date.now(); if (!now && t - (+P.getProperty('IG_AT') || 0) < 1.05e7) return; P.setProperty('IG_AT', String(t));
+  const G = 'https://graph.instagram.com/', get = function (u) { const r = UrlFetchApp.fetch(G + u, { muteHttpExceptions: true }), d = JSON.parse(r.getContentText() || '{}'); if (r.getResponseCode() !== 200) throw new Error(r.getResponseCode() + ' ' + ((d.error || {}).message || '')); return d; };
+  const list = get('me/media?limit=30&fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&access_token=' + encodeURIComponent(token)).data || [];
+  const old = {}; read_('IG').forEach(function (r) { old[r['代號']] = r; });
+  const out = list.map(function (m) { const o = old[m.id] || {}, src = m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url; return [String(m.timestamp).slice(0, 10), o['說明'] != null ? safe_(o['說明'], 100) : safe_(String(m.caption || '').split('\n').filter(String)[0] || '', 40), m.permalink, o['放上去'] || '是', m.id, src || '']; }).filter(function (r) { return r[5]; });
+  if (out.length) { const s = tab_('IG'), n = TABS.IG.length, had = s.getLastRow(); s.getRange(2, 1, out.length, n).setValues(out); if (had > out.length + 1) s.getRange(out.length + 2, 1, had - out.length - 1, n).clearContent(); wrote_(); }
+  if (t - (+P.getProperty('IG_NEW') || 0) > 6e8) { const d = get('refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(token)); if (d.access_token) P.setProperties({ IG_TOKEN: d.access_token, IG_NEW: String(t) }); }
+}
+/* 想馬上抓一次 IG，執行這個 */
+function igNow() { if (!props_().getProperty('IG_TOKEN')) throw new Error('還沒填 IG_TOKEN'); igSync_(true); Logger.log('抓到 ' + ig_().length + ' 篇'); }
 /* 不想用兩頁了就執行這個，會回到 LINE 後台設定的選單 */
 function removeMenus() { stopAuto_(); must_(call_('delete', API + 'user/all/richmenu'), '關掉兩頁選單'); }

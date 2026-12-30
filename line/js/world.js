@@ -14,6 +14,10 @@ const STORY = [
   ['img/da-6.jpg', '幾個人穿著外套，背對鏡頭聊天', '跑完了，\n沒有人要回家。', '有人說餓了，就一起去吃。', '跑完'],
   ['img/da-7.jpg', '每一場的照片，拼成一面牆', '照片來了，\n你在找自己。', '原來你跑步的時候在笑。', '隔天'],
   ['img/st-8.jpg', '跑者的背影，前面有人在等', '換你問別人：\n「第一次來嗎？」', '這就是 ZERO。大家一起從零。', '下一場']];
+/* 試算表改過的會蓋掉上面這份。照片先用存在網站上的那張 */
+let STORY_ = null, KNOW = [], IG = [], PICS = {};
+const pic = i => PICS[i] || (/^ig:/.test(i || '') ? '' : i);
+const story = () => STORY_ ? STORY_.map(x => [pic(x.i) || 'img/st-2.jpg', '', x.t, x.p, x.w]) : STORY;
 const ASKED = [['要錢嗎？', '不用，目前每一場都免費。'], ['下雨怎麼辦？', '當天打「今天跑不跑」，這裡會說。'], ['臨時不能去呢？', '到報名頁取消就好，不用解釋。下次再來。']];
 /* 給想合作的店家和品牌 */
 const TOGETHERS = [['伯朗咖啡', '跑完走進店裡，一起喝一杯。'], ['山衣丁選物店', '從店門口出發，玩一場外星抓人。'], ['KPLUS', '每個月的 RIDE & RUN。']];
@@ -51,7 +55,7 @@ const DOORS = { who: openWho, majors: () => openMajors(), races: () => openRaces
 function lay(cls, ...c) { const o = $('ov'); o.className = cls; o.replaceChildren(h('button', { className: 'ox', textContent: stack.length > 1 ? '返回' : '關閉', onclick: shut }), ...c.flat(2).filter(x => x != null)); addEn(o); o.hidden = false; o.scrollTop = 0; }
 /* ---- 認識 ZERO ---- 點右邊下一張，左邊上一張，按住會停 */
 function openWho() {
-  const N = STORY.length, still = matchMedia('(prefers-reduced-motion: reduce)').matches, SEC = 4600; let i = -1, left = 0, t0 = 0, tm = 0, down = 0;
+  const STORY = story(), N = STORY.length, still = matchMedia('(prefers-reduced-motion: reduce)').matches, SEC = 4600; let i = -1, left = 0, t0 = 0, tm = 0, down = 0;
   const bars = h('div', { className: 'sb', 'aria-hidden': 'true' }, STORY.map(() => h('i', {}, h('u')))), box = h('div', { className: 'sg' });
   STORY.slice(0, 3).forEach(x => { new Image().src = x[0]; });
   const stop = () => { clearTimeout(tm); left -= performance.now() - t0; box.classList.add('hold'); bars.classList.add('hold'); };
@@ -118,7 +122,16 @@ DOORS.home = () => { esc();
   const tile = (c, src, t, p, f) => h('button', { className: c, onclick: f }, h('img', { src, alt: '' }), h('span', {}, h('b', { textContent: t }), h('small', { textContent: p })));
   lay('home', tile('h1t', 'img/h-zero.jpg', '認識 ZERO', '跟我們跑一次，半分鐘', () => open_('who')),
     h('div', { className: 'h2t' }, tile('', 'img/h-race.jpg', '找比賽', '台灣賽事、八大馬', () => into('races')), tile('', 'img/h-say.jpg', '有什麼話想說', '丟一張紙條給我們', () => into('note'))),
-    h('div', { className: 'h3t' }, [['傳給朋友', 'img/h-pal.jpg', invite], ['想合作', 'img/h-co.jpg', () => open_('brand')], ['問 Crew', 'img/h-ask.jpg', () => away('找 Crew')]].map(([t, i, f]) => h('button', { onclick: f }, h('img', { src: i, alt: '' }), h('span', {}, h('b', { textContent: t }))))));
+    h('div', { className: 'h3t' }, [['傳給朋友', 'img/h-pal.jpg', invite], ['想合作', 'img/h-co.jpg', () => open_('brand')], ['問 Crew', 'img/h-ask.jpg', () => away('找 Crew')]].map(([t, i, f]) => h('button', { onclick: f }, h('img', { src: i, alt: '' }), h('span', {}, h('b', { textContent: t }))))), recent());
+};
+/* 最近的 ZERO：IG 新貼文自己進來 */
+const recent = () => { const L = IG.filter(x => x.s && PICS['ig:' + x.id] && /^https:\/\/(www\.)?instagram\.com\//.test(x.u)).slice(0, 9); return L.length ? h('div', { className: 'ig' }, h('h4', { textContent: '最近的 ZERO' }), h('div', {}, L.map(x => h('button', { onclick: () => visit(x.u) }, h('img', { src: PICS['ig:' + x.id], alt: '', loading: 'lazy' }), h('span', { textContent: x.t || '看貼文' }))))) : null; };
+/* 跑步知識：內容在試算表「跑步知識」改 */
+DOORS.know = () => { esc();
+  lay('about know', h('div', { className: 'n1' }, h('img', { src: 'img/ban-first.jpg', alt: '' }), h('div', {}, h('h3', { textContent: '跑步的事，\n用講的就好。' }), h('p', { textContent: '想到哪題，看哪題。' }))),
+    h('div', { className: 'kq' }, KNOW.map((x, i) => h('button', { textContent: x.t, onclick: () => $('k' + i).scrollIntoView({ behavior: 'smooth' }) }))),
+    h('div', { className: 'n3' }, KNOW.map((x, i) => h('section', { id: 'k' + i }, pic(x.i) ? h('img', { src: pic(x.i), alt: '', loading: i ? 'lazy' : 'eager' }) : null, h('h3', { textContent: x.t }), h('p', { textContent: x.p }), x.u ? h('button', { className: 'ku', textContent: (x.b || '看影片') + ' →', onclick: () => visit(x.u) }) : null))),
+    h('div', { className: 'xf' }, h('p', { textContent: '你還想知道什麼？歡迎告訴我。' }), xgo('問一題', () => open_('note'), 'w')));
 };
 DOORS.brand = done => { esc();
   if (done === true) return lay('brand', h('div', { className: 'xh' }, h('h3', { textContent: '收到了，\n我們想一下' }), h('p', { textContent: 'Crew 會在這個聊天室回你。有照片或企劃，直接傳過來就好。' })), h('div', { className: 'xf' }, LIVE ? null : xsay('示範：還不會真的送出。'), xgo('關掉', shut)));
