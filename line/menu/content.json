@@ -15,6 +15,22 @@
    "off": false,
    "go": false,
    "ok": true
+  },
+  {
+   "id": "eb65523",
+   "name": "天母開幕跑",
+   "date": "2027-01-17",
+   "time": "",
+   "place": "天母",
+   "distance": "",
+   "km": 0,
+   "open": "",
+   "img": "morning",
+   "teach": "KPLUS 天母店開幕，先一起跑一段。",
+   "en": "OPENING RUN",
+   "off": false,
+   "go": false,
+   "ok": true
   }
  ],
  "who": [

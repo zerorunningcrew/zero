@@ -16,17 +16,57 @@
    "off": false,
    "go": false,
    "ok": true
+  },
+  {
+   "id": "eb65523",
+   "name": "天母開幕跑",
+   "date": "2027-01-17",
+   "time": "",
+   "place": "天母",
+   "distance": "",
+   "km": 0,
+   "open": "",
+   "img": "morning",
+   "teach": "KPLUS 天母店開幕，先一起跑一段。",
+   "en": "OPENING RUN",
+   "off": false,
+   "go": false,
+   "ok": true
   }
  ],
  "plan": [
   {
    "from": "2026-12-29",
    "q": "p=event",
-   "label": "SPACE MISSION EP.2，外星抓人第二集　1/31（日）9:00",
-   "file": "auto-ebcbb117b611.jpg"
+   "label": "OPENING RUN，天母開幕跑　1/17（日）",
+   "file": "auto-8bdbf887affe.jpg"
   },
   {
-   "from": "2027-01-20",
+   "from": "2027-01-11",
+   "q": "p=event",
+   "label": "這週日見，天母開幕跑　",
+   "file": "auto-246fd751034f.jpg"
+  },
+  {
+   "from": "2027-01-16",
+   "q": "p=event",
+   "label": "明天見，天母開幕跑　",
+   "file": "auto-0d08ffdefa53.jpg"
+  },
+  {
+   "from": "2027-01-17",
+   "q": "p=event",
+   "label": "就是今天，天母開幕跑　",
+   "file": "auto-954408ab7b47.jpg"
+  },
+  {
+   "from": "2027-01-18",
+   "q": "p=note&n=run",
+   "label": "腳還好嗎？，天母開幕跑跑完了，說兩句吧",
+   "file": "auto-2ceb7503220e.jpg"
+  },
+  {
+   "from": "2027-01-21",
    "q": "p=event",
    "label": "SPACE MISSION EP.2，外星抓人第二集　1/31（日）9:00",
    "file": "auto-416f660352ba.jpg"
