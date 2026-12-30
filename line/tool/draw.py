@@ -18,7 +18,7 @@ if api:
     assert isinstance(events, list)
 
 # 認識 ZERO、跑步知識、IG：照片存一份在網站上，開得快，IG 的圖片網址過期也不怕
-if data:
+if "know" in data:
     from PIL import Image, ImageOps
     PIC = LINE / "pic"; PIC.mkdir(exist_ok=True); pics = {}
     want = {"ig:" + x["id"]: x["src"] for x in data.get("ig", [])}
