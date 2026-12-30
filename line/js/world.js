@@ -4,16 +4,16 @@ Object.assign(ICONS, {
   cards: 'M8 3.5h11.5v15H8zM8 6 4 7l3.5 14.5L16 19.5M13.7 8c-1.6 0-2.3 1.3-2.3 3s.7 3 2.3 3 2.3-1.3 2.3-3-.7-3-2.3-3z',
   globe: 'M12 3a9 9 0 1 0 .01 0zM3 12h18M12 3c-5.5 5-5.5 13 0 18M12 3c5.5 5 5.5 13 0 18',
 });
-/* 認識 ZERO：一頁回答一個新朋友會問的問題。[照片, 替代文字, 大字, 小字, 什麼時候] */
+/* 認識 ZERO：零，就是大家一起從零開始的地方。[照片, 替代文字, 大字, 小字, 什麼時候] */
 const STORY = [
-  ['img/st-3.jpg', '晚上在拱門下的大合照', '台北的跑團，\n一起從零開始。', '不用很會跑，也不用先認識誰。', 'ZERO 是什麼'],
-  ['img/da-4.jpg', '晚上的街道，跑者從燈光前經過', '週四晚上，\n週日早上。', '週四通常 20:00，週日 8:00 或 9:00。', '什麼時候跑'],
-  ['img/da-3.jpg', '四個人沿著白牆跑步', '圓山、大稻埕、\n中正紀念堂。', '偶爾會換地方，集合點寫在每一場裡。', '在哪裡跑'],
-  ['img/st-8.jpg', '早上逆光，跑者的背影', '大多 5 到 10K，\n速度你自己選。', '報名時選 Easy、Chill 或 Fast。最慢的 Easy 是每公里 6 分半以上。', '要跑多遠'],
-  ['img/da-2.jpg', '集合時，前面有人舉手', '目前每一場\n都免費。', '每場有名額，先報名。帶跑鞋、水和手機就好。', '要花多少錢'],
-  ['img/da-6.jpg', '兩個穿外套的女生背影', '有時候玩遊戲，\n有時候去喝咖啡。', '跟伯朗咖啡、山衣丁、KPLUS 都一起辦過。', '除了跑步'],
-  ['img/da-7.jpg', '很多張活動照片', '跑三場，\n刻一片你的名牌。', '五場拿頭帶，十場換你帶路，十五場拿跑衣。中間休息不會重算。', '來了會有什麼'],
-  ['img/st-2.jpg', '一個人坐在晚上的路邊，背對鏡頭', '一個人來，\n也可以。', '挑一場時間剛好的，報名就好。', '第一次來']];
+  ['img/st-3.jpg', '晚上在拱門下的大合照', '零，就是\n大家一起從零開始\n的地方。', '', 'ZERO，台北的跑團'],
+  ['img/da-4.jpg', '晚上的街道，跑者從燈光前經過', '沒跑過，\n就從沒跑過開始。', '大多 5 到 10K，快慢自己選，用走的也行。', '跑步'],
+  ['img/da-3.jpg', '四個人沿著白牆跑步', '誰都不認識，\n也是從零開始。', '很多話，是跑到一半才聊起來的。', '第一次來'],
+  ['img/n-1212.jpg', '晚上，一群人跑過斑馬線', '把一場夜跑，\n變成太空任務。', '下一次玩什麼，你也可以出主意。', '12 月，圓山'],
+  ['img/st-8.jpg', '早上逆光，跑者的背影', '早上先跑，\n再一起喝一杯。', '11 月跟伯朗咖啡一起，跑完一人一杯。', '週日早上'],
+  ['img/da-6.jpg', '兩個穿外套的女生背影', '跑三場，\n刻一片你的名牌。', '五場拿頭帶，十五場拿跑衣，慢慢來。', '跑久了'],
+  ['img/da-2.jpg', '集合時，前面有人舉手', '換你帶大家跑。', '路線你想，大家來選。', '第十場'],
+  ['img/st-2.jpg', '一個人坐在晚上的路邊，背對鏡頭', '下一場，\n一起從零開始。', '目前都免費，一個人來也可以。', '週四晚上、週日早上']];
 /* 試算表改過的會蓋掉上面這份。照片先用存在網站上的那張 */
 let STORY_ = null, KNOW = [], IG = [], PICS = {};
 const pic = i => PICS[i] || (/^ig:/.test(i || '') ? '' : i);
@@ -158,42 +158,40 @@ const left = r => r.e && /^\d/.test(r.e) ? daysTo(r.e) : null, canJoin = r => r.
 const status = r => r.e === 'open' ? '報名中' : r.e === '' ? '報名還沒公布' : r.e === 'closed' || left(r) < 0 ? '已截止' : left(r) === 0 ? '今天截止' : left(r) <= 7 ? `${md(r.e).s} 截止，剩 ${left(r)} 天` : `${md(r.e).s} 截止`;
 const KM = { '10K 以下': k => k <= 12.5, 半馬: k => k >= 20 && k <= 23, 全馬: k => k >= 42 && k <= 43, 超馬: k => k > 43 };
 const kmName = k => k === 42 ? '全馬' : k === 21 ? '半馬' : k + 'K';
-const SHOW = { open: ['還能報名的', canJoin], soon: ['還沒開報的', r => r.e === ''], like: ['我記下的', r => like[r.id]], all: ['全部', () => true] };
+const isSoon = r => { const n = left(r); return n !== null && n >= 0 && n <= 7; }, due = r => isSoon(r) ? (left(r) ? `剩 ${left(r)} 天` : '今天截止') : r.e === '' ? '還沒開報' : status(r);
+const SHOW = { open: ['還能報名的', canJoin], week: ['這週截止的', isSoon], soon: ['還沒開報的', r => r.e === ''], like: ['我圈的', r => like[r.id]], all: ['全部', () => true] };
 /* 每場配一張：名字有主題的先照名字，其他用那個縣市的風景，輪流換 */
 const PIC_NAME = [[/飛機/, 'air3'], [/櫻花|花旗木|香香節/, 'hc2'], [/草莓/, 'st1'], [/機捷/, 'ty2'], [/星光馬拉松/, 'tpe5'], [/高美|海風/, 'tc2'], [/七股|漁港/, 'tn3'], [/越野|淡蘭|野馬|翡翠水庫|桐花/, 'cy2']];
 const PIC_CITY = { 台北: ['tpe1', 'tpe3', 'tpe6', 'tpe2', 'tpe5'], 新北: ['nw2', 'nw4'], 桃園: ['ty2'], 新竹: ['hc3'], 宜蘭: ['yl2', 'yl3'], 台中: ['tc1', 'tc2'], 彰化: ['ch3'], 南投: ['na1', 'na4'], 雲林: ['ch1'], 嘉義: ['cy1', 'cy3'], 台南: ['tn4', 'tn1', 'tn2', 'tn3'], 高雄: ['kh4', 'kh1', 'kh2'], 屏東: ['pt3', 'pt1'], 花蓮: ['hl2', 'hl1'], 台東: ['tt1', 'tt3'] };
 let picMap = null;
 const picOf = r => { if (!picMap) { const n = {}; picMap = {}; RACES.slice().sort((a, b) => canJoin(b) - canJoin(a) || (left(a) ?? 999) - (left(b) ?? 999)).forEach(x => { const t = PIC_NAME.find(p => p[0].test(x.n)), c = PIC_CITY[x.c]; picMap[x.id] = t ? t[1] : c ? c[(n[x.c] = (n[x.c] ?? -1) + 1) % c.length] : ''; }); } return picMap[r.id] ? `img/r-${picMap[r.id]}.jpg` : 'img/race-top.jpg'; };
 let raceAt = '';
-function openRaces(keepAt) {
-  esc(); const at = keepAt === true ? $('ov').scrollTop : 0, again = () => openRaces(true), up = RACES.filter(r => daysTo(r.d) >= 0 && (!fArea || AREAS[fArea].includes(r.c)) && (!fKm || r.km.some(KM[fKm]))), L = up.filter(SHOW[fShow][1]);
-  const keep = r => { like[r.id] ? delete like[r.id] : (like[r.id] = 1, buzz(30)); try { localStorage.setItem('zero-races-v1', JSON.stringify(like)); } catch (e) {} again(); };
-  const soon = r => { const n = left(r); return n !== null && n >= 0 && n <= 7; };
-  const row = r => { const t = md(r.d), on = raceAt === r.id, e = h('article', { className: on ? 'on' : '' }, h('button', { className: 'ra', 'aria-expanded': on, onclick: () => { raceAt = on ? '' : r.id; again(); } }, h('span', { className: 'rd' }, h('b', { textContent: t.s }), h('small', { textContent: `週${t.w}` })), h('span', { className: 'rz' }, h('b', { textContent: r.n }), h('small', {}, `${r.c}　`, r.km.map(kmName).join(' / ') || '距離還沒公布'), h('em', { className: soon(r) ? 'hot' : '', textContent: soon(r) ? (left(r) ? `剩 ${left(r)} 天報名` : '今天截止') : status(r) })), like[r.id] ? h('i', { textContent: '想跑' }) : null));
-    if (on) { const inv = h('button', { textContent: '揪人一起', onclick: async () => { try { await navigator.clipboard.writeText(`${r.n}，${t.s}（${t.w}）${r.c}，一起去？`); inv.textContent = '複製好了，貼給他'; } catch (x) { inv.textContent = '長按名稱複製'; } } }); e.append(h('div', { className: 'rx' }, h('img', { src: picOf(r), alt: '' }), h('p', { textContent: `還有 ${daysTo(r.d)} 天開跑。${canJoin(r) ? '' : '報名' + (r.e === '' ? '還沒開放。' : '已經截止了。')}` }), h('div', {}, h('button', { className: 'k', 'aria-pressed': !!like[r.id], textContent: like[r.id] ? '不記了' : '記下來', onclick: () => keep(r) }), inv, h('button', { textContent: '去查報名', onclick: () => visit('https://running.biji.co/index.php?q=competition') })))); }
+/* 一張賽事表：同一天的排在一起，想跑的用紅筆圈起來 */
+const ring = () => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('viewBox', '0 0 200 60'); e.setAttribute('preserveAspectRatio', 'none'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<path pathLength="1" d="M34 9C82 1 160 2 187 17c18 12 9 30-32 37C104 61 30 60 9 43-7 28 20 9 76 5c30-2 62-1 88 5"/>'; return e; };
+function openRaces(keepAt, drew) {
+  esc(); const at = keepAt === true ? $('ov').scrollTop : 0, again = d => openRaces(true, d), up = RACES.filter(r => daysTo(r.d) >= 0 && (!fArea || AREAS[fArea].includes(r.c)) && (!fKm || r.km.some(KM[fKm]))), L = up.filter(SHOW[fShow][1]).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0), week = up.filter(isSoon).length;
+  const keep = r => { const was = like[r.id]; was ? delete like[r.id] : (like[r.id] = 1, buzz(30)); try { localStorage.setItem('zero-races-v1', JSON.stringify(like)); } catch (e) {} tell(was ? '擦掉了' : '圈起來了'); again(was ? '' : r.id); };
+  const row = r => { const on = raceAt === r.id, e = h('article', { className: on ? 'on' : '' }, h('button', { className: 'q', 'aria-expanded': on, onclick: () => { raceAt = on ? '' : r.id; again(); } }, h('span', {}, h('b', {}, r.n, like[r.id] ? ring() : null), h('small', { textContent: `${r.c}　${r.km.map(kmName).join('、') || '距離還沒公布'}` })), h('em', { className: isSoon(r) ? 'hot' : '', textContent: due(r) })));
+    if (drew === r.id) e.classList.add('drew'); if (like[r.id]) e.querySelector('.q').setAttribute('aria-label', `${r.n}，圈起來了，${r.c}，${due(r)}`);
+    if (on) { const inv = h('button', { textContent: '揪人', onclick: async () => { const t = md(r.d); try { await navigator.clipboard.writeText(`${r.n}，${t.s}（${t.w}）${r.c}，一起去？`); inv.textContent = '複製好了，貼給他'; } catch (x) { inv.textContent = '長按名稱複製'; } } }); e.append(h('div', { className: 'qx' }, h('button', { 'aria-pressed': !!like[r.id], textContent: like[r.id] ? '擦掉' : '圈起來', onclick: () => keep(r) }), inv, h('button', { textContent: '查報名', onclick: () => visit('https://running.biji.co/index.php?q=competition') }))); }
     e.dataset.id = r.id; return e; };
-  const hot = fShow === 'open' ? L.filter(soon).sort((a, b) => left(a) - left(b)) : [], months = [...new Set(L.map(r => r.d.slice(0, 7)))];
-  const pick = () => { const r = L[Math.random() * L.length | 0]; if (!r) return; raceAt = r.id; again(); const e = $('ov').querySelector(`[data-id="${CSS.escape(r.id)}"]`); e.classList.add('hit'); e.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); buzz([30, 60, 90]); tell(`就這場：${r.n}`); };
-  const tab = (v, t) => h('button', { 'aria-pressed': fKm === v, textContent: t, onclick: () => { fKm = v; raceAt = ''; again(); } });
-  const goM = m => { const e = $('ov').querySelector(`[data-m="${m}"]`); if (e) $('ov').scrollTo({ top: e.offsetTop - 104, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-  lay('race r2', head('races'), h('div', { className: 'mn rt2' }, h('img', { src: 'img/race-top.jpg', alt: '跑者舉起雙手衝過終點的背影' }), h('h3', { textContent: '下一場比賽，\n跑哪？' })),
-    h('div', { className: 'fk2', role: 'group', 'aria-label': '距離' }, tab('', '全部'), Object.keys(KM).map(k => tab(k, k))),
-    h('p', { className: 'fw' }, word('r-area', '地區', fArea, [['', '全台灣'], ...Object.keys(AREAS).map(a => [a, a])], v => { fArea = v; again(); }), word('r-show', '報名狀態', fShow, Object.entries(SHOW).map(([k, v]) => [k, v[0]]), v => { fShow = v; again(); }), h('b', { role: 'status', textContent: `${L.length} 場` })),
-    hot.length ? h('div', { className: 'ru' }, h('h4', { textContent: '這週就截止' }), h('div', { tabIndex: 0, role: 'group', 'aria-label': '快截止的比賽，左右滑' }, hot.map(r => h('button', { onclick: () => { raceAt = r.id; again(); $('ov').querySelector(`[data-id="${CSS.escape(r.id)}"]`)?.scrollIntoView({ block: 'center' }); } }, h('img', { src: picOf(r), alt: '', loading: 'lazy' }), h('i', { textContent: left(r) ? `剩 ${left(r)} 天` : '今天截止' }), h('b', { textContent: r.n }), h('span', { textContent: `${md(r.d).s}　${r.c}` }))))) : null,
-    months.length > 1 ? h('div', { className: 'mj', role: 'group', 'aria-label': '跳到哪個月' }, months.map(m => h('button', { textContent: `${+m.slice(5)}月`, onclick: () => goM(m) }))) : null,
-    h('div', { className: 'rl' }, L.length ? months.map(m => { const A = L.filter(r => r.d.startsWith(m)), x = h('section', {}, h('h4', {}, h('b', { textContent: +m.slice(5) }), '月', h('span', { textContent: `${A.length} 場` })), A.map(row)); x.dataset.m = m; return x; }) : h('p', { className: 'no', textContent: fShow === 'like' ? '還沒有記下的。點開一場，按「記下來」。' : '這樣選沒有比賽，換一個距離或地區看看。' })),
-    h('div', { className: 'mf' }, L.length > 1 ? h('div', {}, xgo('不知道選哪場，幫我挑', pick)) : null, h('p', { className: 'gs', textContent: `${RACES_ASOF.replaceAll('-', '/')} 整理自運動筆記和報名網。日期和截止可能會改，報名前再看一次官網。照片是示意，不是比賽當天。` })));
+  const months = [...new Set(L.map(r => r.d.slice(0, 7)))], pick = () => { const r = L[Math.random() * L.length | 0]; if (!r) return; raceAt = r.id; again(); $('ov').querySelector(`[data-id="${CSS.escape(r.id)}"]`).scrollIntoView({ block: 'center' }); buzz(30); tell(`就這場：${r.n}`); };
+  const set = f => v => { f(v); raceAt = ''; again(); };
+  lay('race r3', head('races'),
+    h('p', { className: 'say' }, '想跑', word('r-km', '距離', fKm, [['', '多遠都行'], ...Object.keys(KM).map(k => [k, k])], set(v => { fKm = v; })), '，在', word('r-area', '地區', fArea, [['', '全台灣'], ...Object.keys(AREAS).map(a => [a, a])], set(v => { fArea = v; })), '，', h('br'), word('r-show', '報名狀態', fShow, Object.entries(SHOW).map(([k, v]) => [k, v[0]]), set(v => { fShow = v; })), h('span', { role: 'status', textContent: `，有 ${L.length} 場。` })),
+    fShow === 'open' && week ? h('button', { className: 'wk', textContent: `其中 ${week} 場這週截止，先看這些`, onclick: () => { fShow = 'week'; raceAt = ''; again(); } }) : null,
+    h('div', { className: 'ql' }, L.length ? months.map(m => h('section', {}, h('h4', { textContent: `${+m.slice(5)} 月` }), [...new Set(L.filter(r => r.d.startsWith(m)).map(r => r.d))].map(d => { const t = md(d); return h('div', { className: 'qd' }, h('time', { dateTime: d }, h('b', { textContent: +d.slice(8) }), h('small', { textContent: t.w })), h('div', {}, L.filter(r => r.d === d).map(row))); }))) : h('p', { className: 'no', textContent: fShow === 'like' ? '還沒圈。點開一場，按「圈起來」。' : '這樣選沒有比賽，換一個距離或地區看看。' })),
+    h('div', { className: 'qf' }, L.length > 1 ? h('button', { textContent: '選不出來，幫我挑一場', onclick: pick }) : null, h('p', { textContent: `${RACES_ASOF.replaceAll('-', '/')} 整理自運動筆記和報名網。日期和截止可能會改，報名前再看一次官網。` })));
   $('ov').scrollTop = at;
 }
 function openMajors() {
-  $('ov').onkeydown = null; const n = MAJORS.filter(m => got8[m.id]).length, next = MAJORS.find(m => daysTo(m.d2 || m.d) >= 0) || MAJORS[0], day = m => md(m.d).s + (m.d2 ? '–' + md(m.d2).s.split('/')[1] : '');
-  lay('maj m2', head('majors'), h('button', { className: 'mn', onclick: () => openOne(next) }, h('img', { src: `img/maj-${next.id}.jpg`, alt: '' }), h('span', { textContent: `下一站，還有 ${Math.max(0, daysTo(next.d))} 天` }), h('b', { textContent: next.en }), h('em', { textContent: `${next.n}　${day(next)} →` })),
-    h('div', { className: 'xh' }, h('h3', { textContent: '2027 年，\n八大馬哪天跑' }), h('p', { textContent: '點一場，看路線和怎麼報名。跑過的，蓋個章。' }), h('div', { className: 'm8', role: 'img', 'aria-label': `八場，跑過 ${n} 場` }, MAJORS.map(m => h('i', { className: got8[m.id] ? 'on' : '' })))),
-    h('div', { className: 'mk' }, MAJORS.map(m => h('button', { onclick: () => openOne(m) }, h('img', { src: `img/maj-${m.id}.jpg`, alt: '' }), h('span', {}, h('b', { textContent: m.n }), h('small', { textContent: got8[m.id] ? '跑過了' : m.en })), h('i', { textContent: day(m) })))),
-    h('div', { className: 'mf' }, h('p', { className: 'gs', textContent: '日期是 2026/12 查的，報名前看各賽事官網。' }), h('p', { className: 'gs', textContent: CREDIT })));
+  $('ov').onkeydown = null; const n = MAJORS.filter(m => got8[m.id]).length, L = MAJORS.slice().sort((a, b) => a.d < b.d ? -1 : 1), next = L.find(m => daysTo(m.d2 || m.d) >= 0) || L[0];
+  lay('race r3', head('majors'), h('p', { className: 'say' }, n ? `八大馬，我跑過 ${n} 場。` : '八大馬，先圈一場。', h('br'), `下一站${next.n}，還有 ${Math.max(0, daysTo(next.d))} 天。`),
+    h('div', { className: 'ql q8' }, h('h4', { textContent: '2027' }), L.map(m => { const t = md(m.d); return h('div', { className: 'qd' }, h('time', { dateTime: m.d }, h('b', { textContent: t.s }), h('small', { textContent: t.w })), h('article', {}, h('button', { className: 'q', onclick: () => openOne(m), 'aria-label': `${m.n}，${t.s}${got8[m.id] ? '，跑過了' : ''}` }, h('span', {}, h('b', {}, m.n, got8[m.id] ? ring() : null), h('small', { textContent: m.en.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()) + (m.d2 ? `　跑兩天，到 ${md(m.d2).s}` : '') })), h('em', { textContent: got8[m.id] ? '跑過了' : '看怎麼去' })))); })),
+    h('div', { className: 'qf' }, h('p', { textContent: '日期是 2026/12 查的，報名前看各賽事官網。跑過的點進去，圈起來。' })));
 }
 function openOne(m) {
   const d = md(m.d), on = got8[m.id];
   lay('maj one', h('div', { className: 'mt' }, h('img', { src: `img/maj-${m.id}.jpg`, alt: m.id === 'capetown' ? '一個人在開普敦的公路上跑步，後面是桌山' : `${m.n}馬拉松的跑者` }), h('b', { textContent: m.en }), on ? h('em', { textContent: '跑過了' }) : null), h('div', { className: 'mb' }, h('h3', { textContent: `${m.n}，${d.s}（${d.w}）${m.d2 ? `和 ${md(m.d2).s}（${md(m.d2).w}）` : ''}` }), h('p', { textContent: m.f }), h('h4', { textContent: '想去真的跑' }), h('p', { textContent: m.e }),
-    h('button', { className: 'go', textContent: on ? '拿掉這個章' : '我跑過這一場', onclick: () => { on ? delete got8[m.id] : got8[m.id] = 1; try { localStorage.setItem('zero-majors-v1', JSON.stringify(got8)); } catch (e) {} if (!on) { buzz([40, 40, 90]); tell(`${m.n}的章蓋好了`); } openMajors(); } }), h('button', { textContent: '回去看八場', onclick: openMajors })));
+    h('button', { className: 'go', textContent: on ? '擦掉' : '我跑過這一場', onclick: () => { on ? delete got8[m.id] : got8[m.id] = 1; try { localStorage.setItem('zero-majors-v1', JSON.stringify(got8)); } catch (e) {} if (!on) { buzz([40, 40, 90]); tell(`${m.n}，圈起來了`); } openMajors(); } }), h('button', { textContent: '回去看八場', onclick: openMajors }), h('p', { className: 'gs', textContent: CREDIT })));
 }
