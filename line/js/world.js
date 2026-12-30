@@ -118,21 +118,28 @@ const mapUrl = ev => 'https://www.google.com/maps/search/?' + new URLSearchParam
 const notYet = ev => !!ev && (!ev.open || daysTo(ev.open) > 0), openSay = ev => ev.open ? `${mdOf2(ev.open)} 開放報名` : '還沒開放報名，會先在這裡說', mdOf2 = s => s.split('-').slice(1).map(Number).join('/');
 /* 加到行事曆：開 Google 日曆，先填好 */
 const calUrl = ev => { const [H, M] = (ev.time || '9:00').replace(/[^\d:]/g, '').split(':').map(Number), day = ev.date.replaceAll('-', ''), p = n => String(n).padStart(2, '0'); return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `ZERO ${ev.name}`, dates: `${day}T${p(H || 9)}${p(M || 0)}00/${day}T${p(Math.min(23, (H || 9) + 2))}${p(M || 0)}00`, ctz: 'Asia/Taipei', location: ev.place || '', details: '帶跑鞋、水、手機。到了跟 Crew 說一聲。' }); };
-/* 更多：只放外面選單沒有的。一個主角、兩個次要、三個小字，一個畫面看完 */
+/* 更多：認識 ZERO 是主角，下面每一格都是照片 */
 DOORS.home = () => { esc();
-  const tile = (c, src, t, p, f) => h('button', { className: c, onclick: f }, h('img', { src, alt: '' }), h('span', {}, h('b', { textContent: t }), h('small', { textContent: p })));
+  const tile = (c, src, t, p, f) => h('button', { className: c, onclick: f }, h('img', { src, alt: '' }), h('span', {}, h('b', { textContent: t }), p ? h('small', { textContent: p }) : null));
   lay('home', tile('h1t', 'img/h-zero.jpg', '認識 ZERO', '跟我們跑一次，半分鐘', () => open_('who')),
-    h('div', { className: 'h2t' }, tile('', 'img/h-race.jpg', '找比賽', '台灣賽事、八大馬', () => into('races')), tile('', 'img/h-say.jpg', '有什麼話想說', '丟一張紙條給我們', () => into('note'))),
-    h('div', { className: 'h3t' }, [['傳給朋友', 'img/h-pal.jpg', invite], ['想合作', 'img/h-co.jpg', () => open_('brand')], ['問 Crew', 'img/h-ask.jpg', () => away('找 Crew')]].map(([t, i, f]) => h('button', { onclick: f }, h('img', { src: i, alt: '' }), h('span', {}, h('b', { textContent: t }))))), recent());
+    h('div', { className: 'h4t' }, tile('', 'img/h-co.jpg', '想合作', '一起辦一場', () => open_('brand')), tile('', 'img/h-say.jpg', '有什麼話想說', '丟一張紙條給我們', () => into('note')), tile('', 'img/maj-tokyo.jpg', '八大馬', '2027 哪天跑，蓋個章', () => into('majors')), tile('', 'img/h-race.jpg', '找比賽', '全台賽事，一頁找完', () => into('races'))),
+    h('div', { className: 'h3t' }, tile('', 'img/h-pal.jpg', '傳給朋友', '', invite), tile('', 'img/da-7.jpg', '活動照片', '', () => visit(LINKS.相簿連結)), tile('', 'img/h-ask.jpg', '問 Crew', '', () => away('找 Crew'))), recent());
 };
 /* 最近的 ZERO：IG 新貼文自己進來 */
 const recent = () => { const L = IG.filter(x => x.s && PICS['ig:' + x.id] && /^https:\/\/(www\.)?instagram\.com\//.test(x.u)).slice(0, 9); return L.length ? h('div', { className: 'ig' }, h('h4', { textContent: '最近的 ZERO' }), h('div', {}, L.map(x => h('button', { onclick: () => visit(x.u) }, h('img', { src: PICS['ig:' + x.id], alt: '', loading: 'lazy' }), h('span', { textContent: x.t || '看貼文' }))))) : null; };
-/* 跑步知識：內容在試算表「跑步知識」改 */
+/* 跑步知識：一題一張照片，字在照片上，左右滑。內容在試算表「跑步知識」改 */
+let kAt = 0;
 DOORS.know = () => { esc();
-  lay('about know', h('div', { className: 'n1' }, h('img', { src: 'img/ban-first.jpg', alt: '' }), h('div', {}, h('h3', { textContent: '跑步的事，\n用講的就好。' }), h('p', { textContent: '想到哪題，看哪題。' }))),
-    h('div', { className: 'kq' }, KNOW.map((x, i) => h('button', { textContent: x.t, onclick: () => $('k' + i).scrollIntoView({ behavior: 'smooth' }) }))),
-    h('div', { className: 'n3' }, KNOW.map((x, i) => h('section', { id: 'k' + i }, pic(x.i) ? h('img', { src: pic(x.i), alt: '', loading: i ? 'lazy' : 'eager' }) : null, h('h3', { textContent: x.t }), h('p', { textContent: x.p }), x.u ? h('button', { className: 'ku', textContent: (x.b || '看影片') + ' →', onclick: () => visit(x.u) }) : null))),
-    h('div', { className: 'xf' }, h('p', { textContent: '你還想知道什麼？歡迎告訴我。' }), xgo('問一題', () => open_('note'), 'w')));
+  const N = KNOW.length + 2, bars = h('div', { className: 'sb', 'aria-hidden': 'true' }, Array.from({ length: N }, () => h('i', {}, h('u'))));
+  const box = h('div', { className: 'kp', tabIndex: 0, 'aria-label': '左右滑，看下一題' }), to = (n, soft = true) => box.scrollTo({ left: n * box.clientWidth, behavior: soft ? 'smooth' : 'instant' });
+  const mark = () => [...bars.children].forEach((b, k) => b.className = k <= kAt ? 'full' : '');
+  const page = (src, ...c) => h('section', {}, h('img', { src, alt: '' }), h('div', {}, c)), next = t => h('button', { className: 'kn2', onclick: () => to(kAt + 1) }, t);
+  box.append(page('img/ban-first.jpg', h('h3', { textContent: '跑步的事，\n用講的就好。' }), h('div', { className: 'kqs' }, KNOW.map((x, i) => h('button', { textContent: x.t, onclick: () => to(i + 1) })))),
+    ...KNOW.map((x, i) => page(pic(x.i) || 'img/n-slow.jpg', h('h3', { textContent: x.t }), h('p', { textContent: x.p }), h('div', { className: 'kb' }, x.u ? h('button', { className: 'ku', textContent: x.b || '看影片', onclick: () => visit(x.u) }) : h('i'), next(KNOW[i + 1] ? KNOW[i + 1].t + ' →' : '還有嗎 →')))),
+    page('img/n-all.jpg', h('h3', { textContent: '你還想\n知道什麼？' }), h('p', { textContent: '歡迎告訴我。再小的問題都可以。' }), h('div', { className: 'kb' }, h('button', { className: 'ku', textContent: '問一題', onclick: () => open_('note') }), h('button', { className: 'kn2', textContent: '從頭看', onclick: () => to(0) }))));
+  box.onscroll = () => { const n = Math.max(0, Math.min(N - 1, Math.round(box.scrollLeft / (box.clientWidth || 1)))); if (n !== kAt) { kAt = n; mark(); } };
+  lay('story know', box, bars); const at = kAt = Math.min(kAt, N - 1); mark(); to(at, false);
+  $('ov').onkeydown = e => { if (e.key === 'Escape') shut(); if (e.key === 'ArrowRight') to(Math.min(N - 1, kAt + 1)); if (e.key === 'ArrowLeft') to(Math.max(0, kAt - 1)); };
 };
 DOORS.brand = done => { esc();
   if (done === true) return lay('brand', h('div', { className: 'xh' }, h('h3', { textContent: '收到了，\n我們想一下' }), h('p', { textContent: 'Crew 會在這個聊天室回你。有照片或企劃，直接傳過來就好。' })), h('div', { className: 'xf' }, LIVE ? null : xsay('示範：還不會真的送出。'), xgo('關掉', shut)));
