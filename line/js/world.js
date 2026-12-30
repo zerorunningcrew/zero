@@ -4,16 +4,16 @@ Object.assign(ICONS, {
   cards: 'M8 3.5h11.5v15H8zM8 6 4 7l3.5 14.5L16 19.5M13.7 8c-1.6 0-2.3 1.3-2.3 3s.7 3 2.3 3 2.3-1.3 2.3-3-.7-3-2.3-3z',
   globe: 'M12 3a9 9 0 1 0 .01 0zM3 12h18M12 3c-5.5 5-5.5 13 0 18M12 3c5.5 5 5.5 13 0 18',
 });
-/* 認識 ZERO：不介紹自己，直接帶他跑一次。[照片, 替代文字, 大字, 小字, 什麼時候] */
+/* 認識 ZERO：一頁回答一個新朋友會問的問題。[照片, 替代文字, 大字, 小字, 什麼時候] */
 const STORY = [
-  ['img/st-2.jpg', '一個人坐在晚上的路邊，背對鏡頭', '你到了，\n誰都不認識。', '先假裝看一下手機。', '集合前十分鐘'],
-  ['img/da-2.jpg', '一個人的背影，前面有一群人', '你先開口：\n「我第一次來。」', '「我也是。」', '集合'],
-  ['img/da-3.jpg', '晚上，一排人沿著白色的牆跑步', '有人跑得快，\n有人邊跑邊聊。', '你選了聊天的那邊。', '出發'],
-  ['img/da-4.jpg', '晚上，跑步的影子和車燈', '你發現，\n好像沒那麼喘。', '因為一直在講話。', '第三公里'],
-  ['img/st-3.jpg', '晚上，一群人在拱門下合照', '跑完，\n一起拍張照。', '快的慢的，都在裡面。', '終點'],
-  ['img/da-6.jpg', '幾個人穿著外套，背對鏡頭聊天', '跑完了，\n沒有人要回家。', '有人說餓了，就一起去吃。', '跑完'],
-  ['img/da-7.jpg', '每一場的照片，拼成一面牆', '照片來了，\n你在找自己。', '原來你跑步的時候在笑。', '隔天'],
-  ['img/st-8.jpg', '跑者的背影，前面有人在等', '換你問別人：\n「第一次來嗎？」', '這就是 ZERO。大家一起從零。', '下一場']];
+  ['img/st-3.jpg', '晚上在拱門下的大合照', '台北的跑團，\n一起從零開始。', '不用很會跑，也不用先認識誰。', 'ZERO 是什麼'],
+  ['img/da-4.jpg', '晚上的街道，跑者從燈光前經過', '週四晚上，\n週日早上。', '週四通常 20:00，週日 8:00 或 9:00。', '什麼時候跑'],
+  ['img/da-3.jpg', '四個人沿著白牆跑步', '圓山、大稻埕、\n中正紀念堂。', '偶爾會換地方，集合點寫在每一場裡。', '在哪裡跑'],
+  ['img/st-8.jpg', '早上逆光，跑者的背影', '大多 5 到 10K，\n速度你自己選。', '報名時選 Easy、Chill 或 Fast。最慢的 Easy 是每公里 6 分半以上。', '要跑多遠'],
+  ['img/da-2.jpg', '集合時，前面有人舉手', '目前每一場\n都免費。', '每場有名額，先報名。帶跑鞋、水和手機就好。', '要花多少錢'],
+  ['img/da-6.jpg', '兩個穿外套的女生背影', '有時候玩遊戲，\n有時候去喝咖啡。', '跟伯朗咖啡、山衣丁、KPLUS 都一起辦過。', '除了跑步'],
+  ['img/da-7.jpg', '很多張活動照片', '跑三場，\n刻一片你的名牌。', '五場拿頭帶，十場換你帶路，十五場拿跑衣。中間休息不會重算。', '來了會有什麼'],
+  ['img/st-2.jpg', '一個人坐在晚上的路邊，背對鏡頭', '一個人來，\n也可以。', '挑一場時間剛好的，報名就好。', '第一次來']];
 /* 試算表改過的會蓋掉上面這份。照片先用存在網站上的那張 */
 let STORY_ = null, KNOW = [], IG = [], PICS = {};
 const pic = i => PICS[i] || (/^ig:/.test(i || '') ? '' : i);
@@ -55,7 +55,7 @@ const DOORS = { who: openWho, majors: () => openMajors(), races: () => openRaces
 function lay(cls, ...c) { const o = $('ov'); o.className = cls; o.replaceChildren(h('button', { className: 'ox', textContent: stack.length > 1 ? '返回' : '關閉', onclick: shut }), ...c.flat(2).filter(x => x != null)); addEn(o); o.hidden = false; o.scrollTop = 0; }
 /* ---- 認識 ZERO ---- 點右邊下一張，左邊上一張，按住會停 */
 function openWho() {
-  const STORY = story(), N = STORY.length, still = matchMedia('(prefers-reduced-motion: reduce)').matches, SEC = 4600; let i = -1, left = 0, t0 = 0, tm = 0, down = 0;
+  const STORY = story(), N = STORY.length, still = matchMedia('(prefers-reduced-motion: reduce)').matches, SEC = 6200; let i = -1, left = 0, t0 = 0, tm = 0, down = 0;
   const bars = h('div', { className: 'sb', 'aria-hidden': 'true' }, STORY.map(() => h('i', {}, h('u')))), box = h('div', { className: 'sg' });
   STORY.slice(0, 3).forEach(x => { new Image().src = x[0]; });
   const stop = () => { clearTimeout(tm); left -= performance.now() - t0; box.classList.add('hold'); bars.classList.add('hold'); };
@@ -181,7 +181,7 @@ function openRaces(keepAt) {
     h('p', { className: 'fw' }, word('r-area', '地區', fArea, [['', '全台灣'], ...Object.keys(AREAS).map(a => [a, a])], v => { fArea = v; again(); }), word('r-show', '報名狀態', fShow, Object.entries(SHOW).map(([k, v]) => [k, v[0]]), v => { fShow = v; again(); }), h('b', { role: 'status', textContent: `${L.length} 場` })),
     hot.length ? h('div', { className: 'ru' }, h('h4', { textContent: '這週就截止' }), h('div', { tabIndex: 0, role: 'group', 'aria-label': '快截止的比賽，左右滑' }, hot.map(r => h('button', { onclick: () => { raceAt = r.id; again(); $('ov').querySelector(`[data-id="${CSS.escape(r.id)}"]`)?.scrollIntoView({ block: 'center' }); } }, h('img', { src: picOf(r), alt: '', loading: 'lazy' }), h('i', { textContent: left(r) ? `剩 ${left(r)} 天` : '今天截止' }), h('b', { textContent: r.n }), h('span', { textContent: `${md(r.d).s}　${r.c}` }))))) : null,
     months.length > 1 ? h('div', { className: 'mj', role: 'group', 'aria-label': '跳到哪個月' }, months.map(m => h('button', { textContent: `${+m.slice(5)}月`, onclick: () => goM(m) }))) : null,
-    h('div', { className: 'rl' }, L.length ? months.map(m => { const A = L.filter(r => r.d.startsWith(m)), x = h('section', {}, h('h4', { textContent: `${+m.slice(5)} 月` }), A.map(row)); x.dataset.m = m; return x; }) : h('p', { className: 'no', textContent: fShow === 'like' ? '還沒有記下的。點開一場，按「記下來」。' : '這樣選沒有比賽，換一個距離或地區看看。' })),
+    h('div', { className: 'rl' }, L.length ? months.map(m => { const A = L.filter(r => r.d.startsWith(m)), x = h('section', {}, h('h4', {}, h('b', { textContent: +m.slice(5) }), '月', h('span', { textContent: `${A.length} 場` })), A.map(row)); x.dataset.m = m; return x; }) : h('p', { className: 'no', textContent: fShow === 'like' ? '還沒有記下的。點開一場，按「記下來」。' : '這樣選沒有比賽，換一個距離或地區看看。' })),
     h('div', { className: 'mf' }, L.length > 1 ? h('div', {}, xgo('不知道選哪場，幫我挑', pick)) : null, h('p', { className: 'gs', textContent: `${RACES_ASOF.replaceAll('-', '/')} 整理自運動筆記和報名網。日期和截止可能會改，報名前再看一次官網。照片是示意，不是比賽當天。` })));
   $('ov').scrollTop = at;
 }
