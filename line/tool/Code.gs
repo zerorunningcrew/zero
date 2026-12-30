@@ -237,41 +237,8 @@ function setupMenus() {
   old.forEach(function (id) { if (id) call_('delete', API + 'richmenu/' + id); });
   stopAuto_(); ScriptApp.newTrigger('auto').timeBased().everyMinutes(15).create(); Logger.log('好了，打開手機的 ZERO 聊天室看看');
 }
-/* ---------- 跟報名網站同一份場次 ----------
-   指令碼屬性 MASTER 放「只有場次」的那份試算表 ID（從「KPLUS RIDE & RUN 報名後台」帶過來，唯讀）。
-   新的 RUN 自己加一行；日期、時間、集合點、距離跟著改；取消就變停跑；從那邊拿掉就先收起來。
-   活動名稱、開放報名日、玩什麼、照片、大圖英文只在第一次帶入，之後你在這裡改的不會被蓋掉 */
-const CLEAN = n => { const t = String(n).replace(/^\s*[一二三四五六七八九十]+月跑程\s*[×xX&]?\s*/, '').replace(/\s+/g, ' ').trim(); return t || String(n).trim(); };
-function fromMaster_(r) {
-  const o = {}, H = ['id', 'type', 'name', 'short', 'date', 'time', 'cap', 'desc', 'status']; H.forEach(function (k, i) { o[k] = String(r[i] == null ? '' : r[i]).trim(); });
-  const date = date_(o.date); if (!/^[\w-]{3,40}$/.test(o.id) || !/^run$/i.test(o.type) || !date || !o.name || !o.status) return null;
-  const line = o.desc.split('\n')[0].trim(), m = line.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*[Kk](?![A-Za-z])/), h = parseInt(o.time, 10), night = h >= 16, name = CLEAN(o.name), en = (name.match(/[A-Z][A-Z .&']{5,}$/) || [''])[0].trim();
-  const d = new Date(date + 'T00:00:00Z'), week = new Date(d - 7 * 864e5).toISOString().slice(0, 10), first = date.slice(0, 8) + '01';
-  return { id: o.id, off: /取消|停/.test(o.status), 日期: date, 時間: o.time.replace(/^0(\d:)/, '$1'), 集合點: (m ? m[1] : line).slice(0, 40), 距離: m ? m[2] + 'K' : '', 公里: m ? m[2] : '',
-    活動: name + (night && !/[A-Za-z跑]/.test(name) ? '夜跑' : ''), 開放報名日: week < first ? week : first, 照片: night ? '夜跑' : '早上', 大圖英文: en };
-}
-function syncMaster_() {
-  const id = props_().getProperty('MASTER'); if (!id) return;
-  const all = SpreadsheetApp.openById(id).getSheets()[0].getDataRange().getDisplayValues(); if (all.length < 2 || all[0][0] !== 'id') throw new Error('場次鏡像讀不到，先不動');
-  const t = day_(), L = all.slice(1).map(fromMaster_).filter(Boolean), up = L.filter(function (e) { return e['日期'] >= t; }), mine = {}; if (!L.length) throw new Error('場次鏡像是空的，先不動');
-  WRITE = true; const rows = rows_('場次'); rows.forEach(function (r) { mine[r['代號']] = r; }); let n = 0; const set = function (r, k, v) { if (r[k] !== v) { put_('場次', r._r, k, safe_(v)); n++; } };
-  up.forEach(function (e) {
-    const r = mine[e.id];
-    if (!r) { if (e.off) return; const o = { 公開: '是', 代號: e.id }; ['活動', '日期', '時間', '集合點', '距離', '公里', '開放報名日', '照片', '大圖英文'].forEach(function (k) { o[k] = safe_(e[k]); }); addEvent_(o); n++; return; }
-    if (date_(r['日期']) !== e['日期']) set(r, '日期', e['日期']); ['時間', '集合點', '距離', '公里'].forEach(function (k) { if (e[k]) set(r, k, e[k]); }); if (e.off) set(r, '狀態', '停跑');
-  });
-  /* 只收「從報名後台來的」。自己在這裡加的不動 */
-  const have = {}; L.forEach(function (e) { have[e.id] = 1; });
-  rows.forEach(function (r) { if (/^\d{4}-run-\d+$/.test(r['代號']) && date_(r['日期']) >= t && !have[r['代號']] && yes_(r['公開'])) set(r, '公開', '先不要'); });
-  WRITE = false; if (n) wrote_(); return n;
-}
-/* 有下拉選單的分頁，appendRow 會跑到很下面，所以自己找第一個空行 */
-function addEvent_(o) { const s = tab_('場次'), v = s.getDataRange().getDisplayValues(); let r = 1; while (r < v.length && v[r][0]) r++; s.getRange(r + 1, 1, 1, TABS['場次'].length).setValues([TABS['場次'].map(function (k) { return o[k] == null ? '' : o[k]; })]); SpreadsheetApp.flush(); }
-/* 想馬上同步一次，執行這個 */
-function syncNow() { if (!props_().getProperty('MASTER')) throw new Error('還沒填 MASTER'); const n = syncMaster_(); links_(tab_('場次').getParent()); wrote_(); Logger.log('同步好了，改了 ' + (n || 0) + ' 格'); }
 /* 自己跑：補新場次的報到連結，該換大圖就換，不用換就什麼都不做 */
 function auto() {
-  try { syncMaster_(); } catch (e) { WRITE = false; console.error('場次同步：' + e.message); }
   links_(tab_('場次').getParent()); try { igSync_(); } catch (e) { console.error('IG：' + e.message); }
   const b = bannerNow_(), old = props_().getProperty('ZERO_PAGE1'); if (props_().getProperty('ZERO_FILE') === b.file) return;
   const id = make_(page_(0, b), raw_(b.file).getBlob().getBytes(), '新的大圖'); alias_(0, id); must_(call_('post', API + 'user/all/richmenu/' + id), '設成預設');
