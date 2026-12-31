@@ -18,6 +18,6 @@ function openIn(done, fresh) {
   lay('secret chk', h('div', { className: 'cs' + (fresh ? ' new' : '') }, h('span', { textContent: '到了' }), h('b', { textContent: T.no }), h('p', { textContent: T.runs > 1 ? `你在 ZERO 的第 ${T.runs} 場` : '這是你的號碼，不會再變' })),
     h('div', { className: 'ce' }, h('h3', { textContent: same ? '不是只有你。' : '還好你來了。' }), h('p', { textContent: same ? `今天有 ${same} 個人，跟你一樣。` : '等一下看看，還有誰跟你一樣。' })),
     h('div', { className: 'xf' }, h('h4', { textContent: '今天在這裡的人' }), warm(C.map((n, i) => n ? i : -1).filter(i => i >= 0), m),
-      xgo('拿今天的 RECORD TAG', () => { tagAt = null; open_('tag'); }), xgo('選下一場跑哪裡', () => open_('together'), 'w'), LIVE ? null : [xsay('示範：人數是編的。'), xgo('示範：再報到一次', () => { inMood = null; openIn(); }, 't')]));
+      xgo('做一張今天的圖，發限動', () => open_('card')), xgo('拿今天的 RECORD TAG', () => { tagAt = null; open_('tag'); }, 'w'), xgo('選下一場跑哪裡', () => open_('together'), 'w'), LIVE ? null : [xsay('示範：人數是編的。'), xgo('示範：再報到一次', () => { inMood = null; openIn(); }, 't')]));
 }
 DOORS.checkin = () => { inMood = null; openIn(); };
