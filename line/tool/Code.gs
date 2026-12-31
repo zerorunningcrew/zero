@@ -17,6 +17,8 @@ const TABS = {
   跑步知識: ['標題', '內文', '照片', '連結', '連結的字', '放上去'],
   IG: ['日期', '說明', '貼文', '放上去', '代號', '圖'],
   提醒: ['時間', '場次', '種類', '人數', '結果'],
+  圈的比賽: ['時間', 'userId', '種類', '代號', '名稱', '日期'],
+  賽事人氣: ['種類', '名稱', '日期', '幾個人圈'],
 };
 /* 第一次建分頁時先放進去的內容，之後都在試算表改 */
 const SEED = {
@@ -115,7 +117,7 @@ function who_(token) {
   if (!u.id || left <= 0) throw no_('login');
   c.put(key, JSON.stringify(u), Math.max(1, Math.min(600, left))); return u;
 }
-const ACT = { state: function () {}, go: go_, note: note_, claim: claim_, vote: vote_, checkin: checkin_ };
+const ACT = { state: function () {}, go: go_, note: note_, claim: claim_, vote: vote_, checkin: checkin_, like: like_ };
 function handle_(q) {
   const f = Object.prototype.hasOwnProperty.call(ACT, q.act) && ACT[q.act]; if (!f) throw no_('出了點問題，等一下再試。');
   const u = who_(q.token);
@@ -141,7 +143,7 @@ function state_(u, k) {
   if (today) rows_('報到').forEach(function (r) { if (r['場次'] !== today.id) return; const m = +r['心情']; if (moods[m] != null) moods[m]++; if (r.userId === u.id) moodMine = m; });
   return { events: E.map(pub_), today: today ? pub_(today) : null, moods: moods, moodMine: moodMine, unlock: [],
     list: next ? rows_('說要去').filter(function (r) { return r['場次'] === next.id; }).map(function (r) { const o = { n: r['名字'], p: r['配速'], f: yes_(r['第一次']) ? 1 : 0 }; if (r.userId === u.id) o.me = true; return o; }) : [],
-    me: { no: me ? me['號碼'] : '', runs: tags.length, km: tags.reduce(function (a, x) { return a + x.km; }, 0), tags: tags, got: got, old: !!me && yes_(me['上線前就在']) }, host: host_(u) };
+    me: { no: me ? me['號碼'] : '', runs: tags.length, km: tags.reduce(function (a, x) { return a + x.km; }, 0), tags: tags, got: got, old: !!me && yes_(me['上線前就在']), likes: likes_(u.id) }, host: host_(u) };
 }
 function host_(u) {
   const H = rows_('帶路'), who = function (h) { return { k: h['代號'], no: h['號碼'], name: h['名字'], ideas: [h['點子一'], h['點子二']] }; };
@@ -156,6 +158,23 @@ function go_(u, q) {
   if (!v) { if (old) tab_('說要去').deleteRow(old._r); return; }
   if (old) return;
   add_('說要去', { 時間: now_(), 場次: ev.id, userId: u.id, 配速: ['慢慢跑', '一般', '跑快一點'].indexOf(v.pace) < 0 ? '慢慢跑' : v.pace, 第一次: v.first ? '是' : '', 名字: v.show ? safe_(u.name, 20) : '' });
+}
+/* 圈的比賽和八大馬，跟著 LINE 帳號走。一次可以送很多筆，第一次會把手機裡舊的一起搬上來 */
+const KIND = { race: '台灣賽事', major: '八大馬' };
+function likes_(id) { const o = { race: [], major: [] }; has_('圈的比賽').forEach(function (r) { if (r.userId !== id) return; Object.keys(KIND).forEach(function (k) { if (KIND[k] === r['種類']) o[k].push(r['代號']); }); }); return o; }
+function like_(u, q) {
+  const L = Array.isArray(q.list) ? q.list.slice(0, 80) : [], mine = {}, del = [], add = []; let n = 0; if (!L.length) return;
+  rows_('圈的比賽').forEach(function (r) { if (r.userId === u.id) { mine[r['種類'] + r['代號']] = r._r; n++; } });
+  L.forEach(function (x) {
+    const kind = Object.prototype.hasOwnProperty.call(KIND, x && x.k) && KIND[x.k], id = String((x || {}).id || '').trim(); if (!kind || !id || id.length > 80 || /^[=+\-@]/.test(id)) return;
+    const key = kind + id; if (x.on && !mine[key] && n + add.length < 300) { mine[key] = -1; add.push([now_(), u.id, kind, id, safe_(x.n, 60), date_(x.d || '')]); } else if (!x.on && mine[key] > 0) { del.push(mine[key]); mine[key] = 0; } });
+  const s = tab_('圈的比賽'); if (add.length) s.getRange(s.getLastRow() + 1, 1, add.length, add[0].length).setValues(add); del.sort(function (a, b) { return b - a; }).forEach(function (r) { s.deleteRow(r); });
+}
+/* 每一場有幾個人圈，給你看，也給提案用。只有人數，沒有名字 */
+function hot_() {
+  if (!tab_('賽事人氣')) return; const c = {}; read_('圈的比賽').forEach(function (r) { const k = r['種類'] + r['代號']; (c[k] = c[k] || [r['種類'], r['名稱'], r['日期'], 0])[3]++; });
+  const out = Object.keys(c).map(function (k) { return c[k]; }).sort(function (a, b) { return b[3] - a[3]; }), sig = JSON.stringify(out).slice(0, 8000); if (props_().getProperty('HOT') === sig) return;
+  const s = tab_('賽事人氣'), had = s.getLastRow(); if (had > 1) s.getRange(2, 1, had - 1, 4).clearContent(); if (out.length) s.getRange(2, 1, out.length, 4).setValues(out.map(function (r) { return [r[0], safe_(r[1]), r[2], String(r[3])]; })); props_().setProperty('HOT', sig);
 }
 /* 紙條：沒勾名字就不記是誰。一個人一小時最多 10 張 */
 function note_(u, q) {
@@ -242,6 +261,7 @@ function setupMenus() {
 /* 自己跑：補新場次的報到連結，該換大圖就換，不用換就什麼都不做 */
 function auto() {
   links_(tab_('場次').getParent()); try { igSync_(); } catch (e) { console.error('IG：' + e.message); }
+  try { hot_(); } catch (e) { console.error('賽事人氣：' + e.message); }
   try { remind_(); } catch (e) { console.error('提醒：' + e.message); }
   const b = bannerNow_(), old = props_().getProperty('ZERO_PAGE1'); if (props_().getProperty('ZERO_FILE') === b.file) return;
   const id = make_(page_(0, b), raw_(b.file).getBlob().getBytes(), '新的大圖'); alias_(0, id); must_(call_('post', API + 'user/all/richmenu/' + id), '設成預設');

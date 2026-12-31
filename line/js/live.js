@@ -32,7 +32,7 @@ async function call(act, body = {}) {
   }
   try { sessionStorage.removeItem('zero-re'); } catch (e) {}
   if (r.err) throw oops(r.err);
-  if (r.state && n > got) { got = n; take(r.state); mem.set(KEEP, { ...r.state, today: null, moodMine: null }); } return r;
+  if (r.state && n > got) { got = n; take(r.state); likesIn(r.state.me.likes); mem.set(KEEP, { ...r.state, today: null, moodMine: null }); } return r;
 }
 function take(s) {
   S0 = s; eventsNow = s.events; LIVE.list = s.list; LIVE.tog = { ...s.me, tags: (s.me.tags || []).map(t => ({ ...t, line: t.mood == null ? '' : MOODS[t.mood] + '。' })), host: s.host }; LIVE.today = s.today; LIVE.moods = s.moods; LIVE.moodMine = s.moodMine; LIVE.unlock = s.unlock || [];
@@ -45,7 +45,24 @@ async function renew() {
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return; const y = $('ov').scrollTop; DOORS[n](a); $('ov').scrollTop = y;
 }
 
+/* 圈的比賽跟著 LINE 帳號走。手機裡也留一份，打開比較快；連按幾場就一起送 */
+const LIKED = { race: ['zero-races-v1', () => like], major: ['zero-majors-v1', () => got8] }; let sendT = 0, wait = {};
+const canSend = () => { try { return !!ready && liff.isLoggedIn(); } catch (e) { return false; } };
+async function sendLikes() { clearTimeout(sendT); const L = Object.values(wait); if (!L.length || !canSend()) return; wait = {}; try { for (let i = 0; i < L.length; i += 80) await call('like', { list: L.slice(i, i + 80) }); mem.set('zero-likes-v1', 1); } catch (e) { L.forEach(x => { wait[x.k + x.id] ??= x; }); clearTimeout(sendT); sendT = setTimeout(sendLikes, 15000); } }
+const nameOf = (k, id) => { const r = (k === 'race' ? RACES : MAJORS).find(x => x.id === id); return r ? { n: r.n, d: r.d } : { n: '', d: '' }; };
+function likesIn(s) {
+  if (!s) return; let first = !mem.get('zero-likes-v1'), changed = false;
+  for (const k in LIKED) { const [key, box] = LIKED[k], now = box(), was = Object.keys(now).sort().join('|'), next = new Set(s[k]);
+    if (first) Object.keys(now).forEach(id => { if (!next.has(id)) wait[k + id] = { k, id, on: 1, ...nameOf(k, id) }; });
+    Object.values(wait).forEach(x => { if (x.k === k) x.on ? next.add(x.id) : next.delete(x.id); });
+    if ([...next].sort().join('|') === was) continue; Object.keys(now).forEach(id => delete now[id]); next.forEach(id => { now[id] = 1; }); mem.set(key, now); changed = true; }
+  if (first && !Object.keys(wait).length) mem.set('zero-likes-v1', 1); else if (first) { clearTimeout(sendT); sendT = setTimeout(sendLikes, 300); }
+  const top = stack.at(-1)?.[0]; if (changed && !$('ov').hidden) { if (top === 'races') openRaces(true); if (top === 'majors') openMajors(); }
+}
+addEventListener('visibilitychange', () => { if (document.hidden) sendLikes(); });
+
 const LIVE = {
+  like(k, id, on) { wait[k + id] = { k, id, on: on ? 1 : 0, ...nameOf(k, id) }; clearTimeout(sendT); sendT = setTimeout(sendLikes, 900); },
   list: [], unlock: [], tog: {}, today: null, moods: [0, 0, 0, 0, 0, 0], moodMine: null,
   go: (id, v) => call('go', { id, v }),
   note: v => call('note', { v }),

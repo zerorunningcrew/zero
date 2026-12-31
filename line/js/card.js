@@ -1,8 +1,8 @@
 /* ---- 完跑卡 ---- 跑完拿一張會動的圖，發 IG 和 Threads。圖和影片都在自己手機裡做，照片不會上傳 */
-const CARD = { style: 'route', size: 'story', sec: 6, fps: 30, photo: null, ink: 'white' };
-const LOOKS = [['route', '路線'], ['frame', '繞框'], ['spin', '轉圈'], ['cut', '剪字'], ['stretch', '拉長'], ['wave', '水波'], ['trail', '殘影'], ['sticker', '貼紙']];
+const CARD = { style: 'spin', size: 'story', sec: 6, fps: 30, photo: null, ink: 'white' };
+const LOOKS = [['spin', '轉圈'], ['frame', '繞框'], ['stretch', '拉長'], ['wave', '水波']];
 /* 報到過的那一場，第一個樣式是自己的跑牌 */
-const looksOf = r => r.tag ? [['tag', '跑牌'], ...LOOKS.filter(x => x[0] !== 'trail')] : LOOKS;
+const looksOf = r => r.tag ? [['tag', '跑牌'], ...LOOKS] : LOOKS;
 const RED = '#ff2a1f', INK = '#0c0c0c', TC = '"Noto Sans TC",sans-serif';
 const wide = n => `${n}px ZeroWide,Archivo,sans-serif`, zh = (n, w = 700) => `${w} ${n}px ${TC}`, mono = (n, w = 400) => `${w} ${n}px "Space Mono",${TC}`;
 const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; };
@@ -25,9 +25,9 @@ function txt(c, t, x, y, font, color, sp = 0, al = 'left') { c.font = font; c.fi
 const fitFont = (c, t, max, n, f) => { while (n > 20) { c.font = f(n); if (c.measureText(t).width <= max) break; n -= 4; } return n; };
 function cover(c, im, W, H, z) { const k = Math.max(W / im.width, H / im.height) * z, w = im.width * k, ht = im.height * k; c.drawImage(im, (W - w) / 2, (H - ht) / 2, w, ht); }
 /* ---- 字沿著路線跑 ---- 每一場有自己的字和顏色。沒有路線的場次，就沿著一個 0 */
-const SKIN = [[/MATCHA|抹茶/i, 'matcha', '#b9cf63', '#12301c', 'wave'], [/Brown|伯朗/i, 'mr.brown', '#f3b51b', '#2e160a', 'stretch'], [/天母/, 'tianmu', '#ff2a1f', '#0c0c0c', 'trail'], [/中正/, 'cks hall', '#a3a5a1', '#d8261c', 'frame', '#ff3b2b'], [/劍/, 'jiannan', '#ff6b2c', '#0c0c0c', 'cut'], [/大稻埕/, 'dadaocheng', '#7fb6e6', '#0c0c0c', 'wave'], [/圓山/, 'yuanshan', '#b5ade3', '#141414', 'spin']];
+const SKIN = [[/MATCHA|抹茶/i, 'matcha', '#b9cf63', '#12301c', 'wave'], [/Brown|伯朗/i, 'mr.brown', '#f3b51b', '#2e160a', 'stretch'], [/天母/, 'tianmu', '#ff2a1f', '#0c0c0c', 'stretch'], [/中正/, 'cks hall', '#a3a5a1', '#d8261c', 'frame', '#ff3b2b'], [/劍/, 'jiannan', '#ff6b2c', '#0c0c0c', 'spin'], [/大稻埕/, 'dadaocheng', '#7fb6e6', '#0c0c0c', 'wave'], [/圓山/, 'yuanshan', '#b5ade3', '#141414', 'spin']];
 /* 認不得的場次，用試算表的「大圖英文」當字，顏色照日期輪流 */
-const skinOf = r => { const f = SKIN.find(x => x[0].test(r.name + r.place)); if (!f) { const k = SKIN[+(r.date || '').slice(8) % SKIN.length]; return { word: (r.en || 'zero run').toLowerCase().replace(/[^a-z0-9. ]/g, '').trim().split(' ').reduce((a, w) => (a + ' ' + w).trim().length <= 13 ? (a + ' ' + w).trim() : a, '') || 'zero run', bg: k[2], ink: k[3], on: k[5] || k[2], look: k[4] }; } const flip = f[1] === 'yuanshan' && +r.date.slice(8) > 15; return { word: f[1], bg: flip ? f[3] : f[2], ink: flip ? f[2] : f[3], on: f[5] || f[2], look: flip ? 'stretch' : f[4] }; };
+const skinOf = r => { const f = SKIN.find(x => x[0].test(r.name + r.place)); if (!f) { const k = SKIN[+(r.date || '').slice(8) % SKIN.length]; return { word: (r.en || 'zero run').toLowerCase().replace(/[^a-z0-9. ]/g, '').trim().split(' ').reduce((a, w) => (a + ' ' + w).trim().length <= 13 ? (a + ' ' + w).trim() : a, '') || 'zero run', bg: k[2], ink: k[3], on: k[5] || k[2], look: k[4] }; } const flip = f[1] === 'yuanshan' && +r.date.slice(8) > 15; return { word: f[1], bg: flip ? f[3] : f[2], ink: flip ? f[2] : f[3], on: f[5] || f[2], look: flip ? 'wave' : f[4] }; };
 /* 選單大圖用的照片，每一場一張 */
 const SHOT = { matcha: 'go-any', 'mr.brown': 'st-8', tianmu: 'ban-first', 'cks hall': 'go-night', jiannan: 'go-hill', dadaocheng: 'go-sun', yuanshan: 'n-1212' };
 const shotOf = r => { const w = SKIN.find(x => x[0].test(r.name + r.place))?.[1]; return `img/${!w ? evPic(r.ev) : w === 'yuanshan' && +r.date.slice(8) > 15 ? 'da-6' : SHOT[w]}.jpg`; };
@@ -89,9 +89,9 @@ function drawCard(c, r, t, im, o = CARD) {
   } else if (st === 'wave') {
     /* 河邊的水面：從大晃到平，最後字站穩 */
     const amp = (r.still ? .16 : 1 - .84 * ease(t / .75)) * 120, ph = (r.still ? 1 : t) * 9 * tempo(r), y0 = pic ? end - (S ? 760 : 610) : top, y1 = end - 190 - low, col = pic ? K.on : ink, w = K.word, key = [w, H, !!pic, document.fonts.check(bold(20))].join();
-    if (!warp || warp.key !== key) { const o = h('canvas', { width: W, height: y1 - y0 }), q = o.getContext('2d'), rows = pic ? 3 : 6, rh = (y1 - y0) / rows; for (let i = 0; i < rows; i++) { q.font = bold(100); const n = 100 * (W - 2 * x - 60) / q.measureText(w).width, f = Math.min(n, rh * 1.32); q.font = bold(f); q.fillStyle = col; const ww = q.measureText(w).width; q.fillText(w, i % 2 ? W - x - 30 - ww : x + 30, rh * i + rh * .5 + f * .36); } warp = { key, o }; }
+    if (!warp || warp.key !== key) { const o = h('canvas', { width: W, height: y1 - y0 + 70 }), q = o.getContext('2d'), rows = pic ? 3 : 6, rh = (y1 - y0) / rows; for (let i = 0; i < rows; i++) { q.font = bold(100); const n = 100 * (W - 2 * x - 60) / q.measureText(w).width, f = Math.min(n, rh * 1.32); q.font = bold(f); q.fillStyle = col; const ww = q.measureText(w).width; q.fillText(w, i % 2 ? W - x - 30 - ww : x + 30, rh * i + rh * .5 + f * .36); } warp = { key, o }; }
     if (pic) { cover(c, im, W, H, 1.14); if (!r.still && t < .6) { const k = 1 - ease(t / .6), sc = Math.max(W / im.width, H / im.height) * 1.14, sw = W / sc, sx = (im.width - sw) / 2, sy = (im.height - H / sc) / 2; for (let yy = 0; yy < H; yy += 10) c.drawImage(im, sx + Math.sin(yy / 95 + ph) * k * 46 / sc, sy + yy / sc, sw, 11 / sc, 0, yy, W, 11); } }
-    for (let yy = 0; yy < y1 - y0; yy += 4) c.drawImage(warp.o, 0, yy, W, 4, Math.sin(yy / 120 + ph) * amp + Math.sin(yy / 47 - ph * .7) * amp * .3, y0 + yy, W, 4.6);
+    for (let yy = 0; yy < y1 - y0 + 70; yy += 4) c.drawImage(warp.o, 0, yy, W, 4, Math.sin(yy / 120 + ph) * amp + Math.sin(yy / 47 - ph * .7) * amp * .3, y0 + yy, W, 4.6);
     stack_(c, [`${F.day} ${F.wd}`, F.km], x - 4, end - 60, 72, col); stack_(c, F.L.length ? F.L : [r.time || ''], W - x, end - 60 - (F.L.length > 2 ? 73 : 0), 72, col, 'right'); txt(c, r.name, x, end + 70, zh(fitFont(c, r.name, W - 2 * x, 34, n => zh(n))), col);
   } else if (st === 'trail') {
     /* 衝過去留下的影子，最後站定 */

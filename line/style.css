@@ -329,3 +329,5 @@ html,body{height:100%;background:#fff;overflow:hidden}
 #ov .nx .xb:first-child{background:#ff1a1a;border-color:#ff1a1a}
 /* TAG 的兩面 */
 #ov .tw{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:8px 24px 28px;flex:none}#ov .tw canvas{display:block;width:100%;height:auto}#ov .tw i{display:flex;align-items:center;justify-content:center;gap:4px;aspect-ratio:.56;border:1px dashed rgba(0,0,0,.35);border-radius:20px;font:500 15px/1 "Noto Sans TC",sans-serif;color:var(--s)}#ov .tw i b{font:900 44px/1 var(--a);color:#000}#ov .tw span{display:block;margin-top:10px;font-size:14px;line-height:1.5}#ov .tn input{margin-top:14px;font-size:18px;background:#fff;border:0;border-bottom:2px solid #000;border-radius:0;padding:8px 0}
+/* 四種動態；報到過多一個跑牌 */
+#ov .ck{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}#ov .ck button{border-bottom:0}#ov .ck button:nth-child(4){border-right:1px solid #d9d9d9}#ov .ck button:last-child{border-right:0}
