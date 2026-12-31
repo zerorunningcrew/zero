@@ -1,11 +1,11 @@
 {
- "month": "2026-12",
+ "month": "2027-01",
  "events": [
   {
    "id": "2701-run-03",
    "name": "一月跑程 × KPLUS天母 GRAND OPENING RUN",
    "date": "2027-01-17",
-   "time": "9:00",
+   "time": "8:50",
    "place": "KPLUS天母門市",
    "distance": "5K",
    "km": 5,
@@ -116,7 +116,7 @@
  ],
  "plan": [
   {
-   "from": "2026-12-30",
+   "from": "2026-12-31",
    "q": "p=event",
    "label": "一月跑程 圓山，1/7（四）20:00",
    "file": "auto-9251ac20173c.jpg"
@@ -172,14 +172,14 @@
   {
    "from": "2027-01-16",
    "q": "p=event",
-   "label": "明天見，一月跑程 × KPLUS天母 GRAND OPENING RUN　9:0",
-   "file": "auto-79810d40d960.jpg"
+   "label": "明天見，一月跑程 × KPLUS天母 GRAND OPENING RUN　8:5",
+   "file": "auto-c2868c891e3b.jpg"
   },
   {
    "from": "2027-01-17",
    "q": "p=event",
-   "label": "就是今天，一月跑程 × KPLUS天母 GRAND OPENING RUN　9:",
-   "file": "auto-66696f7e8b92.jpg"
+   "label": "就是今天，一月跑程 × KPLUS天母 GRAND OPENING RUN　8:",
+   "file": "auto-400ee43b9eea.jpg"
   },
   {
    "from": "2027-01-18",
