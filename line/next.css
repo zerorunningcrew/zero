@@ -1,4 +1,4 @@
-/* 預覽頁用：卡、票、三種樣子 */
+/* 預覽頁用：卡、票、兩種樣子 */
 @font-face{font-family:Arc;src:url(fonts/archivo-500.woff2) format("woff2");font-weight:500;font-display:swap}
 #ov.mine{background:#e9e8e4!important}
 .yzp{--a:#111;--b:#111;--i:#fff;--j:#fff;font-family:Arc,"Noto Sans TC",sans-serif;font-weight:500;padding:64px 20px 8px;flex:none}
@@ -9,7 +9,7 @@
 .yzl{display:block;width:58px;height:26px;background:currentColor;-webkit-mask:url(img/zero-logo.png) left center/contain no-repeat;mask:url(img/zero-logo.png) left center/contain no-repeat}
 .yzc .t,.yzc .u{position:absolute;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;font-size:17px;line-height:1.2;z-index:1}.yzc .t{top:16px}.yzc .u{bottom:15px}
 .yzc .t span,.yzc .u span{color:inherit}
-.yzs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
+.yzs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:18px 0 0}
 #ov .yzs button{height:46px;border:1.5px solid #141414;border-radius:12px;background:transparent;color:#141414;font:700 15px/1 "Noto Sans TC",sans-serif;padding:0;display:flex;align-items:center;justify-content:center;gap:8px}
 #ov .yzs button[aria-pressed=true]{background:#141414;color:#fff}.yzs i{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.5)}
 .yzn{display:flex;align-items:center;gap:10px;margin:10px 0 0;background:#efeeea;border-radius:12px;padding:0 14px;height:50px}.yzn span{font:500 14px/1 "Noto Sans TC",sans-serif;color:#555;flex:none}
@@ -33,7 +33,4 @@
 .yzp.pop{--a:#ffc83d;--i:#141414}
 /* 紅黑 */
 .yzp.red{--a:#a3170f;--b:#0c0a0a;--i:#fff;--j:#fff}.yzp.red .m .art{object-fit:cover}.yzp.red .yzb{color:#fff!important;background:#d8281b}
-/* 螢光 */
-.yzp.neon{--a:#d2ff3a;--b:#141414;--i:#111;--j:#d2ff3a}.yzp.neon .yzc .fill{position:absolute;left:18px;right:18px;top:50px;bottom:46px;width:calc(100% - 36px);height:calc(100% - 96px)}
-.yzp.neon .yzt .m .fill{left:18px;right:18px;top:18px;bottom:auto;width:calc(100% - 36px);height:226px}.yzp.neon .yzt .kv{border-top:1.5px solid #111;padding-top:9px;bottom:13px}
 @media (prefers-reduced-motion:reduce){.yzc,.yzt,.yzt .q{transition:none;animation:none!important}}
