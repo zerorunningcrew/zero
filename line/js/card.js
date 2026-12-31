@@ -56,7 +56,7 @@ function stack_(c, L, x, y, n, color, al = 'left') { L.forEach((t, i) => txt(c, 
 /* 跑得越快，動得越快。每公里 6 分半是 1 倍 */
 const tempo = r => r.sec && r.km ? Math.max(.65, Math.min(1.7, 390 / (r.sec / r.km))) : 1;
 /* 把一個字拉到剛好這麼寬、這麼高 */
-function squash(c, w, x, y, W, H, color) { c.save(); c.font = wideOf(w)(200); const m = c.measureText(w), a = m.actualBoundingBoxAscent + (cjk(w) ? m.actualBoundingBoxDescent : 0), up = m.actualBoundingBoxAscent, l = m.actualBoundingBoxLeft, ww = m.actualBoundingBoxRight + l; c.translate(x, y); c.scale(W / ww, H / a); c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(w, l, up); c.restore(); }
+function squash(c, w, x, y, W, H, color) { c.save(); c.textAlign = 'left'; c.font = wideOf(w)(200); const m = c.measureText(w), a = m.actualBoundingBoxAscent + (cjk(w) ? m.actualBoundingBoxDescent : 0), up = m.actualBoundingBoxAscent, l = m.actualBoundingBoxLeft, ww = m.actualBoundingBoxRight + l; c.translate(x, y); c.scale(W / ww, H / a); c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(w, l, up); c.restore(); }
 let warp = null;
 function drawCard(c, r, t, im, o = CARD) {
   const W = 1080, H = o.size === 'story' ? 1920 : 1350, S = H === 1920, st = o.style, K = skinOf(r), F = facts(r), x = 72, top = S ? 250 : 72, end = S ? 1590 : 1216, u = r.still ? 1 : ease((t - .02) / .66), pic = st !== 'sticker' && im;
@@ -93,7 +93,7 @@ function drawCard(c, r, t, im, o = CARD) {
     stack_(c, [`${F.day} ${F.wd}`, F.km], x - 4, end - 60, 72, col); stack_(c, F.L.length ? F.L : [r.time || ''], W - x, end - 60 - (F.L.length > 2 ? 73 : 0), 72, col, 'right'); txt(c, r.name, x, end + 70, zh(fitFont(c, r.name, W - 2 * x, 34, n => zh(n))), col);
   } else if (st === 'wave') {
     /* 河邊的水面：從大晃到平，最後字站穩 */
-    const amp = (r.still ? .16 : 1 - .84 * ease(t / .75)) * 120, ph = (r.still ? 1 : t) * 9 * tempo(r), y0 = pic ? end - (S ? 760 : 610) : top, y1 = end - 190 - low, col = pic ? K.on : ink, w = K.word, key = [w, H, !!pic, document.fonts.check(bold(20)), document.fonts.check(zh(20, 900), w)].join();
+    const amp = (r.still ? .16 : 1 - .84 * ease(t / .75)) * 120, ph = (r.still ? 1 : t) * 9 * tempo(r), y0 = pic ? end - (S ? 760 : 610) : top, y1 = end - 190 - low, col = pic ? K.on : ink, w = K.word, key = [w, col, H, !!pic, document.fonts.check(bold(20)), document.fonts.check(zh(20, 900), w)].join();
     if (!warp || warp.key !== key) { const o = h('canvas', { width: W, height: y1 - y0 + 70 }), q = o.getContext('2d'), rows = pic ? 3 : 6, rh = (y1 - y0) / rows; for (let i = 0; i < rows; i++) { q.font = boldOf(w)(100); const n = 100 * (W - 2 * x - 60) / q.measureText(w).width, f = Math.min(n, rh * (cjk(w) ? .98 : 1.32)); q.font = boldOf(w)(f); q.fillStyle = col; const ww = q.measureText(w).width; q.fillText(w, i % 2 ? W - x - 30 - ww : x + 30, rh * i + rh * .5 + f * .36); } warp = { key, o }; }
     if (pic) { cover(c, im, W, H, 1.14); if (!r.still && t < .6) { const k = 1 - ease(t / .6), sc = Math.max(W / im.width, H / im.height) * 1.14, sw = W / sc, sx = (im.width - sw) / 2, sy = (im.height - H / sc) / 2; for (let yy = 0; yy < H; yy += 10) c.drawImage(im, sx + Math.sin(yy / 95 + ph) * k * 46 / sc, sy + yy / sc, sw, 11 / sc, 0, yy, W, 11); } }
     for (let yy = 0; yy < y1 - y0 + 70; yy += 4) c.drawImage(warp.o, 0, yy, W, 4, Math.sin(yy / 120 + ph) * amp + Math.sin(yy / 47 - ph * .7) * amp * .3, y0 + yy, W, 4.6);
