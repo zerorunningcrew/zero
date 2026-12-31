@@ -326,3 +326,6 @@ html,body{height:100%;background:#fff;overflow:hidden}
 /* 精簡版：更多清單、報到完的牌 */
 #ov.more>h3{font:900 36px/1.16 var(--a);padding:64px 24px 24px;margin:0}.ml{border-bottom:1px solid var(--l);margin:0 24px 48px}#ov .ml button{display:flex;align-items:baseline;justify-content:space-between;gap:16px;width:100%;min-height:72px;height:auto;padding:20px 0;border:0;border-top:1px solid var(--l);background:none;text-align:left;font-family:inherit}.ml b{font-size:20px;font-weight:900;flex:none}.ml span{font-size:14px;color:var(--s);text-align:right}#ov .nx{padding-top:0!important}
 #ov .v3{display:flex;justify-content:space-around;gap:8px;margin-top:6px}#ov.inv .vb .v3 .mk{margin:0;width:auto!important;flex:none;padding:0 2px}#ov .v3 .mk:disabled{opacity:.55}
+/* 樣式只剩兩三個 */
+#ov .ck{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}#ov .ck button{border-bottom:0}#ov .ck button:last-child{border-right:0}
+#ov.inv .vb>.xb:first-child,#ov .nx .xb:first-child{background:#ff1a1a;border-color:#ff1a1a}

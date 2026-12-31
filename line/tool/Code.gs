@@ -249,9 +249,8 @@ function auto() {
 /* ---------- 提醒 ----------
    只傳給自己按過「提醒我」的人，不群發。指令碼屬性 REMIND 填「開」才會動。
    前一天晚上 7 點後傳一次；停跑就馬上傳。每一場每一種只傳一次，記在「提醒」分頁 */
-const MOOD_BG = [[/MATCHA|抹茶/i, '#b9cf63', '#12301c'], [/Brown|伯朗/i, '#f3b51b', '#2e160a'], [/天母/, '#ff2a1f', '#0c0c0c'], [/中正/, '#a3a5a1', '#0c0c0c'], [/劍/, '#ff6b2c', '#0c0c0c'], [/大稻埕/, '#7fb6e6', '#0c0c0c']];
 function remindMsg_(e, kind) {
-  const k = MOOD_BG.find(function (x) { return x[0].test(e.name + e.place); }) || [0, '#b5ade3', '#141414'], name = e.name.replace(/^[一二三四五六七八九十]+月跑程\s*[×xX]?\s*/, ''), off = kind === '停跑', w = '日一二三四五六'[new Date(e.date + 'T12:00:00+08:00').getUTCDay()];
+  const k = [0, '#ffffff', '#0c0c0c'], name = e.name.replace(/^[一二三四五六七八九十]+月跑程\s*[×xX]?\s*/, ''), off = kind === '停跑', w = '日一二三四五六'[new Date(e.date + 'T12:00:00+08:00').getUTCDay()];
   const T = function (t, o) { return Object.assign({ type: 'text', text: t, wrap: true, color: k[2] }, o || {}); }, L = off ? [T('這場停跑', { size: 'xxl', weight: 'bold' }), T(name + '取消，不延期。下一場再一起跑。', { size: 'md' })]
     : [T('明天見', { size: 'xxl', weight: 'bold' }), T(name, { size: 'md', weight: 'bold' }), T(+e.date.slice(5, 7) + '/' + +e.date.slice(8) + '（' + w + '）' + (e.time || ''), { size: 'xl', weight: 'bold', margin: 'lg' })].concat(e.place ? [T(e.place, { size: 'md' })] : [], [T('帶跑鞋、水、手機。到了按選單的「我到了」。', { size: 'sm', margin: 'lg' })]);
   return { type: 'flex', altText: off ? name + '停跑' : '明天見，' + name + (e.time ? ' ' + e.time : ''), contents: { type: 'bubble', body: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '20px', backgroundColor: k[1], contents: L }, footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#0c0c0c', action: { type: 'uri', label: off ? '看下一場' : '看集合資訊', uri: LIFF_URL + LIFF_ID + '?p=event' } }] } } };

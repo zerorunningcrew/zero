@@ -10,15 +10,15 @@ function menuStage(day) {
 }
 const MENU_AREAS = [['hero', 0, 0, MW, HEROH], ['tag', 0, HEROH, 1250, MH - HEROH], ['all', 1250, HEROH, 625, MH - HEROH], ['more', 1875, HEROH, 625, MH - HEROH]];
 async function drawMenu(cv, u) {
-  const c = cv.getContext('2d'), ev = u.ev, r = ev ? runFrom(ev) : { name: '', place: '', date: ymd2(new Date()), km: 5 }, K = skinOf(r); cv.width = MW; cv.height = MH;
-  await Promise.all([cardFonts(r), document.fonts.load(zh(100, 900), u.say + u.cta + '我的跑牌一場拿片全部次更多0123456789'), document.fonts.load(zh(80), r.name + r.place), tagFonts(r.name)]);
-  c.fillStyle = K.bg; c.fillRect(0, 0, MW, HEROH); const x = 80, bw = 1130, bh = 300, by = HEROH - bh;
-  if (u.k === 'after') { for (const [i, side] of [[0, 'front'], [1, 'back']]) { c.save(); c.translate(1500 + i * 470, 480 + i * 40); c.rotate(i ? .1 : -.12); c.scale(.92, .92); c.translate(-280, -500); paintTag(c, side, { name: r.name, date: r.date, km: r.km, line: '' }, 'ZERO'); c.restore(); }
-    txt(c, u.say.slice(0, 4), x - 8, 330, zh(230, 900), K.ink, -8); txt(c, u.say.slice(4), x - 8, 600, zh(230, 900), K.ink, -8); txt(c, `${md(r.date).s} ${r.name}`, x, 760, zh(fitFont(c, `${md(r.date).s} ${r.name}`, 1050, 76, m => zh(m))), K.ink); }
-  else { squash(c, (ev ? K.word : 'zero').toUpperCase(), x - 8, 84, MW - 2 * x + 16, 520, K.ink); txt(c, u.say, x - 8, 800, zh(150, 900), K.ink, -4);
-    if (ev) { const d = md(ev.date), l = `${d.s}（${d.w}）${ev.time || ''}`, l2 = [ev.place, ev.distance || (ev.km ? ev.km + 'K' : '')].filter(Boolean).join('，'); txt(c, l, MW - x, 760, bold(118), K.ink, -4, 'right'); txt(c, l2, MW - x, 868, zh(fitFont(c, l2, 1500, 72, m => zh(m))), K.ink, 0, 'right'); } }
-  /* 唯一的大按鈕 */
-  const full = u.k === 'day'; c.fillStyle = K.ink; c.fillRect(full ? 0 : MW - bw, by, full ? MW : bw, bh); const bx = full ? 0 : MW - bw, ww = full ? MW : bw; c.font = zh(150, 900); const tw = c.measureText(u.cta).width, tx = bx + (ww - tw - 170) / 2; txt(c, u.cta, tx, by + 204, zh(150, 900), K.bg); c.strokeStyle = K.bg; c.lineWidth = 20; c.lineCap = 'butt'; c.lineJoin = 'miter'; c.beginPath(); const ax = tx + tw + 60, ay = by + 152; c.moveTo(ax, ay); c.lineTo(ax + 104, ay); c.moveTo(ax + 58, ay - 52); c.lineTo(ax + 110, ay); c.lineTo(ax + 58, ay + 52); c.stroke();
+  const c = cv.getContext('2d'), ev = u.ev, r = ev ? runFrom(ev) : { name: '', place: '', date: ymd2(new Date()), km: 5 }; cv.width = MW; cv.height = MH;
+  const [, , , , im] = await Promise.all([cardFonts(r), document.fonts.load(zh(100, 900), u.say + u.cta + '我的跑牌一場拿片全部次更多0123456789'), document.fonts.load(zh(80), r.name + r.place), tagFonts(r.name), u.k === 'after' ? null : image(skinOf(r).shot).catch(() => null)]);
+  const x = 90; c.save(); c.beginPath(); c.rect(0, 0, MW, HEROH); c.clip(); c.fillStyle = '#0c0c0c'; c.fillRect(0, 0, MW, HEROH);
+  if (im) { const k = MW / im.width; c.drawImage(im, 0, (HEROH - im.height * k) * .55, MW, im.height * k); const g = c.createLinearGradient(0, 0, MW, 0); g.addColorStop(0, 'rgba(0,0,0,.78)'); g.addColorStop(.75, 'rgba(0,0,0,.18)'); c.fillStyle = g; c.fillRect(0, 0, MW, HEROH); }
+  if (u.k === 'after') { c.save(); c.translate(1960, 560); c.rotate(.1); c.scale(1.02, 1.02); c.translate(-280, -500); paintTag(c, 'back', { name: r.name, date: r.date, km: r.km, line: '' }, ''); c.restore(); txt(c, '這一天，', x - 8, 360, zh(230, 900), '#fff', -8); txt(c, '刻上去了', x - 8, 640, zh(230, 900), '#fff', -8); }
+  else if (ev) { const d = md(ev.date); txt(c, u.say, x, 210, zh(110, 900), '#fff', -2); const w = txt(c, d.s, x - 16, 590, bold(420), '#fff', -22); txt(c, `週${d.w}`, x + w + 50, 430, zh(130, 900), '#fff', -2); txt(c, ev.time || '', x + w + 46, 588, bold(150), '#fff', -6); const l = [ev.place, ev.distance || (ev.km ? ev.km + 'K' : '')].filter(Boolean).join('，'); txt(c, l, x, 750, zh(fitFont(c, l, 1700, 96, m => zh(m))), '#fff'); }
+  else txt(c, u.say, x, 560, zh(230, 900), '#fff', -8);
+  /* 唯一的大按鈕，也是唯一的紅色 */
+  const full = u.k === 'day', bh = 280, by = HEROH - bh, bw = full ? MW : 1180; c.fillStyle = '#ff1a1a'; c.fillRect(0, by, bw, bh); txt(c, u.cta, full ? MW / 2 : bw / 2, by + 192, zh(146, 900), '#fff', 0, 'center'); c.restore();
   c.fillStyle = '#fff'; c.fillRect(0, HEROH, MW, MH - HEROH); c.fillStyle = '#d8d8d4'; c.fillRect(1248, HEROH, 4, 440); c.fillRect(1873, HEROH, 4, 440);
   c.save(); c.beginPath(); c.rect(0, HEROH, 1250, 440); c.clip(); c.translate(230, HEROH + 300); c.rotate(-.13); c.scale(.46, .46); c.translate(-280, -500); paintTag(c, 'front', null, ''); c.restore();
   txt(c, '我的跑牌', 440, HEROH + 212, zh(136, 900), INK, -3); txt(c, '跑一場，拿一片', 446, HEROH + 320, zh(74, 500), '#5a5a5a'); txt(c, '全部場次', 1562, HEROH + 250, zh(100), INK, 0, 'center'); txt(c, '更多', 2187, HEROH + 250, zh(100), INK, 0, 'center');
