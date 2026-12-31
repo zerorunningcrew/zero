@@ -11,7 +11,7 @@ function menuStage(day) {
 const MENU_AREAS = [['hero', 0, 0, MW, HEROH], ['tag', 0, HEROH, 1250, MH - HEROH], ['all', 1250, HEROH, 625, MH - HEROH], ['more', 1875, HEROH, 625, MH - HEROH]];
 async function drawMenu(cv, u) {
   const c = cv.getContext('2d'), ev = u.ev, r = ev ? runFrom(ev) : { name: '', place: '', date: ymd2(new Date()), km: 5 }; cv.width = MW; cv.height = MH;
-  const [, , , , im] = await Promise.all([cardFonts(r), document.fonts.load(zh(100, 900), u.say + u.cta + '我的跑牌一場拿片全部次更多0123456789'), document.fonts.load(zh(80), r.name + r.place), tagFonts(r.name), u.k === 'after' ? null : image(skinOf(r).shot).catch(() => null)]);
+  const [, , , , im] = await Promise.all([cardFonts(r), document.fonts.load(zh(100, 900), u.say + u.cta + '我的跑牌一場拿片全部次更多0123456789'), document.fonts.load(zh(80), r.name + r.place), tagFonts(r.name), u.k === 'after' ? null : image(shotOf(r)).catch(() => null)]);
   const x = 90; c.save(); c.beginPath(); c.rect(0, 0, MW, HEROH); c.clip(); c.fillStyle = '#0c0c0c'; c.fillRect(0, 0, MW, HEROH);
   if (im) { const k = MW / im.width; c.drawImage(im, 0, (HEROH - im.height * k) * .55, MW, im.height * k); const g = c.createLinearGradient(0, 0, MW, 0); g.addColorStop(0, 'rgba(0,0,0,.78)'); g.addColorStop(.75, 'rgba(0,0,0,.18)'); c.fillStyle = g; c.fillRect(0, 0, MW, HEROH); }
   if (u.k === 'after') { c.save(); c.translate(1960, 560); c.rotate(.1); c.scale(1.02, 1.02); c.translate(-280, -500); paintTag(c, 'back', { name: r.name, date: r.date, km: r.km, line: '' }, ''); c.restore(); txt(c, '這一天，', x - 8, 360, zh(230, 900), '#fff', -8); txt(c, '刻上去了', x - 8, 640, zh(230, 900), '#fff', -8); }
