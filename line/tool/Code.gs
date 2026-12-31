@@ -24,7 +24,8 @@ const SEED = {
   跑步知識: [['腳步好重？', '每一步都像在踩水泥的話，步子小一點，踩快一點點。\n\n先數一下，一分鐘踩幾下。數到 160，就試試 168。不用硬追 180，那是別人的腳。\n\n這樣跑，膝蓋要扛的會少一點。', 'n-slow', '', '', '是'], ['我是不是跑太快？', '邊跑，邊講這句話：\n「等等跑完，我想去吃牛肉麵。」\n\n講得完，速度剛好。只剩「我…牛…」，太快了。\n\n慢下來，用走的也可以，沒有人會趕你。', 'go-town', '', '', '是'], ['跑前做什麼？', '剛下班，腳可能還在辦公室。先叫它起床：快走一下，抬抬膝蓋，腿前後甩一甩。身體熱熱的，就可以跑了。\n\n想拉筋也可以，一個地方不要拉超過一分鐘。拉太久，剛開始跑會有點使不上力。', 'go-morning', '', '', '是'], ['誰在出力？', '小腿。往前推，主要靠它。\n大腿前面。腳踩下去，是它把你撐住。\n手。它不是在划船，是在幫你站穩。', 'h-race', 'https://zero-anatomy-atlas.web.app/', '轉著看肌肉', '是'], ['會痛怎麼辦？', '會痛，今天就先停在這裡。\n\n走路也痛、有腫起來，或休息幾天還在痛，去看醫生或物理治療師。\n\n先休息，路不會跑掉。', 'st-2', '', '', '是']],
 };
 /* 跑滿幾場拿什麼。網頁 tag.js 的 LADDER 要一樣 */
-const NEED = { tag: [3, 'TAG'], band: [5, '頭帶'], route: [10, '帶路'], tee: [15, '跑衣'] };
+/* 3 場解鎖一半不用記，網頁自己算。TAG 記要刻的名字，跑衣記尺寸，也就是有抽獎資格的人 */
+const NEED = { tag: [5, 'TAG'], band: [10, '頭帶'], route: [10, '帶路'], tee: [15, '跑衣'] };
 /* 場次「照片」可以選的，左邊是試算表上的字 */
 const PIC = { 太空: 'space', 夜跑: 'night', 早上: 'morning', 夕陽: 'sun', 山: 'hill', 市區: 'town', 一般: 'run' };
 const props_ = () => PropertiesService.getScriptProperties();
@@ -175,7 +176,7 @@ function claim_(u, q) {
   const need = Object.prototype.hasOwnProperty.call(NEED, q.k) && NEED[q.k], me = runner_(u.id), T = mine_(u.id, events_()); if (!need) throw no_('出了點問題，等一下再試。');
   if (!me || T.length < need[0]) throw no_('還沒跑滿 ' + need[0] + ' 場。'); if (me[need[1]]) throw no_('這個已經記下來了。');
   let v = q.v;
-  if (q.k === 'tag') { if (!T.some(function (t) { return t.id === v; })) throw no_('選一場你跑過的。'); }
+  if (q.k === 'tag') { v = safe_(String(v || '').replace(/\s+/g, ' ').trim(), 12); if (!v) throw no_('先寫名字，暱稱也可以。'); }
   if (q.k === 'band') v = '1';
   if (q.k === 'tee' && ['XS', 'S', 'M', 'L', 'XL'].indexOf(v) < 0) throw no_('選一個尺寸。');
   if (q.k === 'route') {

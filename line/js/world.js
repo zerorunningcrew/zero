@@ -9,7 +9,7 @@ const STORY = [
   ['img/st-3.jpg', '晚上在拱門下的大合照', '零，就是\n大家一起從零開始\n的地方。', '', 'ZERO，台北的跑團'],
   ['img/n-1212.jpg', '晚上，一群人跑過斑馬線', '把一場夜跑，\n變成太空任務。', '下一次玩什麼，你也可以出主意。', '12 月，圓山'],
   ['img/st-8.jpg', '早上逆光，跑者的背影', '早上先跑，\n再一起喝一杯。', '11 月跟伯朗咖啡一起，跑完一人一杯。', '週日早上'],
-  ['img/da-6.jpg', '兩個穿外套的女生背影', '跑三場，\n刻一片你的名牌。', '五場拿頭帶，十五場拿跑衣，慢慢來。', '跑久了'],
+  ['img/da-6.jpg', '兩個穿外套的女生背影', '跑五場，\n刻一片有你名字的牌。', '三場先解鎖一半。十場拿頭帶，十五場可以抽跑衣。', '跑久了'],
   ['img/da-2.jpg', '集合時，前面有人舉手', '換你帶大家跑。', '路線你想，大家來選。', '第十場'],
   ['img/st-2.jpg', '一個人坐在晚上的路邊，背對鏡頭', '下一場，\n一起從零開始。', '目前都免費，一個人來也可以。', '週四晚上、週日早上']];
 /* 試算表改過的會蓋掉上面這份。照片先用存在網站上的那張 */
@@ -91,7 +91,7 @@ DOORS.back = () => { esc(); const ev = nextEvent(), d = ev && md(ev.date), m = M
   const tile = (src, t, p, f, alt = '') => h('button', { onclick: f }, h('img', { src, alt }), h('span', {}, h('b', { textContent: t }), h('small', { textContent: p })));
   lay('home back', h('button', { className: 'h1t', onclick: () => visit(albumOf(day)) }, h('img', { src: m.hero, alt: '' }), h('span', {}, h('small', { textContent: last }), h('b', { textContent: '這裡面有你嗎？' }), h('small', { textContent: '去找自己的照片 →' }))),
     h('div', { className: 'bk1' }, h('div', {}, h('small', { textContent: ev ? `下一場，${ev.name}` : '下一場' }), h('b', { textContent: ev ? d.s : '還在排' }), h('small', { textContent: ev ? goList().length ? demoTag(`${goList().length} 個人要去`) : '還沒有人說要去，你先？' : '排好會先在這裡說' })), ev ? xgo('我也要去', () => into('going')) : null),
-    h('div', { className: 'h2t' }, tile('img/n-tag.jpg', n ? `你有 ${n} 片` : '你的第一片', next ? `再 ${next[0] - n} 場，${{ tag: '刻一片真的', band: '拿頭帶', route: '換你帶路', tee: '拿跑衣' }[next[1]]}` : '十五場，都拿到了', () => into('tag')), tile('img/go-town.jpg', '下一場跑哪', '你來選', () => into('together'))),
+    h('div', { className: 'h2t' }, tile('img/n-tag.jpg', n ? `你有 ${n} 片` : '你的第一片', next ? `再 ${next[0] - n} 場，${WIN[next[1]]}` : '十五場，都解鎖了', () => into('tag')), tile('img/go-town.jpg', '下一場跑哪', '你來選', () => into('together'))),
     h('div', { className: 'bk2' }, h('button', { textContent: '揪朋友一起', onclick: invite }), h('button', { textContent: '有什麼話想說', onclick: () => into('note') })));
 };
 /* ---- 揪朋友 ---- 接上 LINE 直接選朋友；預覽頁先看他會收到什麼 */

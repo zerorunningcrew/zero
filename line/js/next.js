@@ -31,7 +31,7 @@ openIn = function (done, fresh) {
   const T = tagsNow(), t = T.find(x => x.id === LIVE.today?.id) || T.at(-1); if (!t) return openInOld(done, fresh);
   const no = togNow().no, n = T.indexOf(t) + 1, m = LIVE.moodMine ?? 0, same = Math.max(0, (LIVE.moods[m] || 1) - 1), next = LADDER.find(l => n < l[0]), hero = h('div', { className: 'kh' }, h('b', { className: 'kn', textContent: n, 'aria-hidden': 'true' }), h('div', { className: 'kg' })), stage = hero.lastChild;
   lay('secret tagv', hero, h('div', { className: 'xh' }, h('h3', { textContent: `第 ${n} 場。` }), h('p', { textContent: same ? `${MOODS[m]}。今天有 ${same} 個人跟你一樣。` : MOODS[m] + '。' })),
-    h('div', { className: 'xf nx' }, xgo('分享這片牌', () => shareTag(t)), xgo('看我全部的牌', () => { tagAt = null; open_('tag'); }, 'w'), next ? h('p', { textContent: `再 ${next[0] - n} 場，${{ tag: '刻一片真的給你', band: '拿頭帶', route: '換你帶路', tee: '拿跑衣' }[next[1]]}。` }) : null));
+    h('div', { className: 'xf nx' }, xgo('分享這片牌', () => shareTag(t)), xgo('看我全部的牌', () => { tagAt = null; open_('tag'); }, 'w'), next ? h('p', { textContent: `再 ${next[0] - n} 場，${WIN[next[1]]}。` }) : null));
   Promise.all([loadThree(), tagFonts(t.name + (t.line || ''))]).then(() => { if (stage.isConnected) hang3(stage, { tone: metalOf(t.km), back: drawBack(t, no), front: drawFront(no), fresh }); }).catch(() => stage.append(h('div', { className: 'k2' }, tagCanvas('back', t, no, 560, t.name))));
 };
 /* 更多：原本六格照片，變成一張清單 */
