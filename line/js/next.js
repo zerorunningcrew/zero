@@ -6,7 +6,7 @@ function menuStage(day) {
   if (n === 0) return { k: 'day', ev: up, say: '就是今天', line, photo: ['img/ban-stairs', .5], cta: '我到了 →', go: 'checkin' };
   if (n === 1) return { k: 'eve', ev: up, say: '明天見', line, photo: null, cta: '看集合資訊 →', go: 'event' };
   if (past) return { k: 'after', ev: past, say: '腳還好嗎？', line: `${past.name}，刻上去了`, photo: ['tool/img/ban-sock', .5], cta: '看我的跑牌 →', go: 'tag' };
-  if (up) { const wk = n <= toSun; return { k: 'soon', ev: up, say: wk ? `這週${md(up.date).w}見` : up.name, line: wk ? line : `${md(up.date).s}（${md(up.date).w}）${up.time || ''}`, tag: wk ? '' : '開放報名了', photo: wk ? ['tool/img/ban-legs', .5] : [shotOf(runFrom(up)).replace('.jpg', ''), .5], cta: '我要去 →', go: 'event' }; }
+  if (up) { const wk = n <= toSun; return { k: 'soon', ev: up, say: wk ? `這週${md(up.date).w}見` : up.name, line: wk ? line : `${md(up.date).s}（${md(up.date).w}）${up.time || ''}`, tag: wk ? '' : '開放報名了', photo: wk ? ['tool/img/ban-legs', .5] : [shotOf(runFrom(up)).replace('.jpg', ''), .5], cta: '拿票 →', go: 'mine', arg: 'ticket' }; }
   return { k: 'none', ev: null, say: '下一場跑哪？', line: '還在排，你來出題', photo: ['img/ban-first', .5], cta: '許願 →', go: 'note' };
 }
 const CELL = [['tag', '我的', 'tag'], ['all', '全部場次', 'calendar'], ['more', '更多', 'more']], cutx = i => Math.round(MW * i / 3);

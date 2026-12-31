@@ -1,0 +1,39 @@
+/* 預覽頁用：卡、票、三種樣子 */
+@font-face{font-family:Arc;src:url(fonts/archivo-500.woff2) format("woff2");font-weight:500;font-display:swap}
+#ov.mine{background:#e9e8e4!important}
+.yzp{--a:#111;--b:#111;--i:#fff;--j:#fff;font-family:Arc,"Noto Sans TC",sans-serif;font-weight:500;padding:64px 20px 8px;flex:none}
+.yzp *{box-sizing:border-box}
+.yzc{position:relative;aspect-ratio:1.586;border-radius:18px;overflow:hidden;color:var(--i);background:var(--a);box-shadow:0 18px 34px rgba(30,20,20,.28);transform:perspective(900px) rotateX(var(--x,0deg)) rotateY(var(--y,0deg));transition:transform .25s ease-out;touch-action:pan-y;user-select:none}
+.yzc .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.yzc::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,20%) var(--gy,0%),rgba(255,255,255,.26),rgba(255,255,255,0) 46%);pointer-events:none}
+.yzl{display:block;width:58px;height:26px;background:currentColor;-webkit-mask:url(img/zero-logo.png) left center/contain no-repeat;mask:url(img/zero-logo.png) left center/contain no-repeat}
+.yzc .t,.yzc .u{position:absolute;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;font-size:17px;line-height:1.2;z-index:1}.yzc .t{top:16px}.yzc .u{bottom:15px}
+.yzc .t span,.yzc .u span{color:inherit}
+.yzs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0}
+#ov .yzs button{height:46px;border:1.5px solid #141414;border-radius:12px;background:transparent;color:#141414;font:700 15px/1 "Noto Sans TC",sans-serif;padding:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#ov .yzs button[aria-pressed=true]{background:#141414;color:#fff}.yzs i{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.5)}
+.yzn{display:flex;align-items:center;gap:10px;margin:10px 0 0;background:#efeeea;border-radius:12px;padding:0 14px;height:50px}.yzn span{font:500 14px/1 "Noto Sans TC",sans-serif;color:#555;flex:none}
+#ov .yzn input{flex:1;min-width:0;border:0;background:none;font:700 17px/1 "Noto Sans TC",sans-serif;color:#141414;height:48px;padding:0;text-align:right;outline:0;border-radius:0}.yzn:focus-within{box-shadow:0 0 0 2px #141414}
+#ov .yzh{font:900 25px/1.25 "Noto Sans TC",sans-serif;color:#141414;margin:38px 0 14px;padding:0;letter-spacing:0}
+/* 票 */
+.yzt{border-radius:26px;background:#111;padding:6px;color:var(--i);box-shadow:0 18px 34px rgba(30,20,20,.22)}
+.yzt>div{position:relative;border-radius:21px;overflow:hidden}
+.yzt .r{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:0;overflow:visible}.yzt .r>div{height:92px;border-radius:21px;padding:16px 17px;overflow:hidden}
+.yzt .a{background:var(--a);color:var(--i)}.yzt .b{background:var(--b);color:var(--j)}
+.yzt .r b{font:700 15px/1.3 Arc,"Noto Sans TC",sans-serif;display:block}.yzt .r small{position:absolute;left:auto;font-size:12px;line-height:1.35;display:block;margin-top:7px;position:static}
+#ov .yzt .m{width:auto!important;max-width:none!important;align-self:auto;height:324px;padding:20px 18px;margin:3px 0}.yzt .m>*{position:relative;z-index:1}.yzt .m .art{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.yzt .w{font:52px/.9 ZeroBold,Archivo,sans-serif;letter-spacing:-.02em}.yzt .w.l{font-size:44px}
+.yzt .kv{position:absolute!important;left:18px;right:18px;bottom:17px;display:flex;justify-content:space-between;font-size:14px;line-height:1.4}.yzt .kv b{display:block;font-size:22px;font-weight:700;line-height:1.2}.yzt .kv div:last-child{text-align:right}
+.yzt .q{min-height:148px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:14px}.yzt .q img{width:112px;height:112px;flex:none;background:#fff;border-radius:8px;padding:7px}
+.yzt .q p{margin:0;font-size:14px;line-height:1.45}.yzt .q strong{display:block;font:900 25px/1.2 Arc,"Noto Sans TC",sans-serif;margin:2px 0 14px;word-break:break-all}
+#ov .yzb{width:100%;min-height:56px;border:0;border-radius:99px;background:var(--j);color:var(--b)!important;font:900 18px/1 "Noto Sans TC",sans-serif;padding:0 20px}
+.yzt.new .q{animation:zf .55s cubic-bezier(.2,.9,.3,1.1)}.yzt.new{animation:zu .5s ease-out}@keyframes zf{from{transform:perspective(700px) rotateX(-88deg);transform-origin:top}to{transform:none;transform-origin:top}}@keyframes zu{40%{transform:translateY(-8px) rotate(-.7deg)}}
+.yzg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}#ov .yzg button{flex:1;min-height:46px;border:1.5px solid #141414;border-radius:99px;background:none;color:#141414;font:700 14px/1 "Noto Sans TC",sans-serif;padding:0 12px;white-space:nowrap}#ov .yzg button[aria-pressed=true]{background:#141414;color:#fff}#ov .yzg .x{flex-basis:100%;border:0;font-weight:500;min-height:40px;text-decoration:underline}
+#ov.mine .kl{padding:0 20px 34px}#ov.mine .yzp.p{padding-top:0;padding-bottom:0}
+.yzp.pop{--a:#ffc83d;--i:#141414}
+/* 紅黑 */
+.yzp.red{--a:#a3170f;--b:#0c0a0a;--i:#fff;--j:#fff}.yzp.red .m .art{object-fit:cover}.yzp.red .yzb{color:#fff!important;background:#d8281b}
+/* 螢光 */
+.yzp.neon{--a:#d2ff3a;--b:#141414;--i:#111;--j:#d2ff3a}.yzp.neon .yzc .fill{position:absolute;left:18px;right:18px;top:50px;bottom:46px;width:calc(100% - 36px);height:calc(100% - 96px)}
+.yzp.neon .yzt .m .fill{left:18px;right:18px;top:18px;bottom:auto;width:calc(100% - 36px);height:226px}.yzp.neon .yzt .kv{border-top:1.5px solid #111;padding-top:9px;bottom:13px}
+@media (prefers-reduced-motion:reduce){.yzc,.yzt,.yzt .q{transition:none;animation:none!important}}
