@@ -1,27 +1,26 @@
 /* ---- 精簡版 ---- 只留一條主線：報名 → 我到了 → 拿跑牌。先給預覽頁 next.html 用，決定要換再放進 index.html */
-/* 選單只有一頁、四個地方可以按。大圖一次只叫你做一件事 */
-const MW = 2500, MH = 1686, HEROH = 1246;
+/* 選單只有一頁，畫法跟原本的大圖一樣：照片壓大字、左上紅標、右下紅色箭頭、下面三格 icon */
+const MW = 2500, MH = 1686, HEROH = 1286;
 function menuStage(day) {
-  const gapd = s => Math.round((md(s).t - md(day).t) / 864e5), E = events().filter(e => e.ok && e.date && !e.off), up = E.find(e => gapd(e.date) >= 0), past = E.filter(e => gapd(e.date) < 0 && gapd(e.date) >= -3).pop();
-  if (up && gapd(up.date) === 0) return { k: 'day', ev: up, say: '就是今天', cta: '我到了', go: 'checkin' };
-  if (past && !(up && gapd(up.date) === 1)) return { k: 'after', ev: past, say: '這一天，刻上去了', cta: '看我的跑牌', go: 'tag' };
-  if (up) return { k: gapd(up.date) === 1 ? 'eve' : 'soon', ev: up, say: gapd(up.date) === 1 ? '明天見' : '下一場', cta: gapd(up.date) === 1 ? '看集合資訊' : '我要去', go: 'event' };
-  return { k: 'none', ev: null, say: '下一場還在排', cta: '你想跑哪', go: 'note' };
+  const gapd = s => Math.round((md(s).t - md(day).t) / 864e5), E = events().filter(e => e.ok && e.date && !e.off), up = E.find(e => gapd(e.date) >= 0), past = E.filter(e => gapd(e.date) < 0 && gapd(e.date) >= -3).pop(), n = up ? gapd(up.date) : 99, line = up ? `${up.name}　${up.time || ''}` : '', toSun = 6 - (md(day).t.getDay() + 6) % 7;
+  if (n === 0) return { k: 'day', ev: up, say: '就是今天', line, photo: ['img/ban-stairs', .5], cta: '我到了 →', go: 'checkin' };
+  if (n === 1) return { k: 'eve', ev: up, say: '明天見', line, photo: null, cta: '看集合資訊 →', go: 'event' };
+  if (past) return { k: 'after', ev: past, say: '腳還好嗎？', line: `${past.name}，刻上去了`, photo: ['tool/img/ban-sock', .5], cta: '看我的跑牌 →', go: 'tag' };
+  if (up) { const wk = n <= toSun; return { k: 'soon', ev: up, say: wk ? `這週${md(up.date).w}見` : up.name, line: wk ? line : `${md(up.date).s}（${md(up.date).w}）${up.time || ''}`, tag: wk ? '' : '開放報名了', photo: wk ? ['tool/img/ban-legs', .5] : [shotOf(runFrom(up)).replace('.jpg', ''), .5], cta: '我要去 →', go: 'event' }; }
+  return { k: 'none', ev: null, say: '下一場跑哪？', line: '還在排，你來出題', photo: ['img/ban-first', .5], cta: '許願 →', go: 'note' };
 }
-const MENU_AREAS = [['hero', 0, 0, MW, HEROH], ['tag', 0, HEROH, 1250, MH - HEROH], ['all', 1250, HEROH, 625, MH - HEROH], ['more', 1875, HEROH, 625, MH - HEROH]];
+const CELL = [['tag', '我的', 'tag'], ['all', '全部場次', 'calendar'], ['more', '更多', 'more']], cutx = i => Math.round(MW * i / 3);
+const MENU_AREAS = [['hero', 0, 0, MW, HEROH], ...CELL.map(([k], i) => [k, cutx(i), HEROH, cutx(i + 1) - cutx(i), MH - HEROH])];
 async function drawMenu(cv, u) {
-  const c = cv.getContext('2d'), ev = u.ev, r = ev ? runFrom(ev) : { name: '', place: '', date: ymd2(new Date()), km: 5 }; cv.width = MW; cv.height = MH;
-  const [, , , , im] = await Promise.all([cardFonts(r), document.fonts.load(zh(100, 900), u.say + u.cta + '我的跑牌下一場比賽、全部次更多0123456789'), document.fonts.load(zh(80), r.name + r.place), tagFonts(r.name), u.k === 'after' ? null : image(shotOf(r)).catch(() => null)]);
-  const x = 90; c.save(); c.beginPath(); c.rect(0, 0, MW, HEROH); c.clip(); c.fillStyle = '#0c0c0c'; c.fillRect(0, 0, MW, HEROH);
-  if (im) { const k = MW / im.width; c.drawImage(im, 0, (HEROH - im.height * k) * .55, MW, im.height * k); const g = c.createLinearGradient(0, 0, MW, 0); g.addColorStop(0, 'rgba(0,0,0,.78)'); g.addColorStop(.75, 'rgba(0,0,0,.18)'); c.fillStyle = g; c.fillRect(0, 0, MW, HEROH); }
-  if (u.k === 'after') { c.save(); c.translate(1960, 560); c.rotate(.1); c.scale(1.02, 1.02); c.translate(-280, -500); paintTag(c, 'back', { name: r.name, date: r.date, km: r.km, line: '' }, ''); c.restore(); txt(c, '這一天，', x - 8, 360, zh(230, 900), '#fff', -8); txt(c, '刻上去了', x - 8, 640, zh(230, 900), '#fff', -8); }
-  else if (ev) { const d = md(ev.date); txt(c, u.say, x, 210, zh(110, 900), '#fff', -2); const w = txt(c, d.s, x - 16, 590, bold(420), '#fff', -22); txt(c, `週${d.w}`, x + w + 50, 430, zh(130, 900), '#fff', -2); txt(c, ev.time || '', x + w + 46, 588, bold(150), '#fff', -6); const l = [ev.place, ev.distance || (ev.km ? ev.km + 'K' : '')].filter(Boolean).join('，'); txt(c, l, x, 750, zh(fitFont(c, l, 1700, 96, m => zh(m))), '#fff'); }
-  else txt(c, u.say, x, 560, zh(230, 900), '#fff', -8);
-  /* 唯一的大按鈕，也是唯一的紅色 */
-  const full = u.k === 'day', bh = 280, by = HEROH - bh, bw = full ? MW : 1180; c.fillStyle = '#ff1a1a'; c.fillRect(0, by, bw, bh); txt(c, u.cta, full ? MW / 2 : bw / 2, by + 192, zh(146, 900), '#fff', 0, 'center'); c.restore();
-  c.fillStyle = '#fff'; c.fillRect(0, HEROH, MW, MH - HEROH); c.fillStyle = '#d8d8d4'; c.fillRect(1248, HEROH, 4, 440); c.fillRect(1873, HEROH, 4, 440);
-  c.save(); c.beginPath(); c.rect(0, HEROH, 1250, 440); c.clip(); c.translate(230, HEROH + 300); c.rotate(-.13); c.scale(.46, .46); c.translate(-280, -500); paintTag(c, 'front', null, ''); c.restore();
-  txt(c, '我的', 440, HEROH + 212, zh(150, 900), INK, -3); txt(c, '跑牌、下一場、比賽', 446, HEROH + 320, zh(74, 500), '#5a5a5a'); txt(c, '全部場次', 1562, HEROH + 250, zh(100), INK, 0, 'center'); txt(c, '更多', 2187, HEROH + 250, zh(100), INK, 0, 'center');
+  cv.width = MW; cv.height = MH; const x = cv.getContext('2d'), RED_ = '#ff1a1a', K_ = '#0c0c0c', MID = n => `700 ${n}px "Noto Sans TC",sans-serif`, BIG = n => `900 ${n}px "Noto Sans TC",sans-serif`;
+  const [im] = await Promise.all([u.photo ? image(u.photo[0] + '.jpg').catch(() => null) : null, document.fonts.load(MID(84), u.line + u.cta + (u.tag || '') + '我的全部場次更多'), document.fonts.load(BIG(400), u.say)]);
+  const type = (t, px, py, size, max, color, align, F) => { do x.font = F(size); while (x.measureText(t).width > max && (size -= 4) > 40); x.fillStyle = color; x.textAlign = align; x.fillText(t, px, py); };
+  x.fillStyle = im ? '#111' : RED_; x.fillRect(0, 0, MW, HEROH); const ink = im ? '#fff' : K_;
+  if (im) { const s = Math.max(MW / im.width, HEROH / im.height), sw = MW / s, sh = HEROH / s; x.drawImage(im, (im.width - sw) / 2, (im.height - sh) * u.photo[1], sw, sh, 0, 0, MW, HEROH); const g = x.createLinearGradient(0, 0, MW, 0); g.addColorStop(0, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); x.fillStyle = g; x.fillRect(0, 0, MW, HEROH); }
+  if (u.tag) { x.font = MID(84); const w = x.measureText(u.tag).width + 90; x.fillStyle = RED_; x.fillRect(90, 90, w, 140); type(u.tag, 135, 190, 84, w, K_, 'left', MID); }
+  type(u.say, 84, HEROH - 400, 430, MW - 180, ink, 'left', BIG); type(u.line, 96, HEROH - 240, 96, MW - 190, ink, 'left', MID);
+  const main = u.k === 'day', fs = main ? 128 : 100, ch = main ? 230 : 180; x.font = MID(fs); const w = x.measureText(u.cta).width + (main ? 220 : 140); x.fillStyle = im ? RED_ : K_; x.fillRect(MW - w, HEROH - ch, w, ch); type(u.cta, MW - w / 2, HEROH - ch / 2 + fs * .36, fs, w - 40, im ? K_ : '#fff', 'center', MID);
+  CELL.forEach(([, t, ic], i) => { const a = cutx(i), b = cutx(i + 1), mid = (a + b) / 2; x.fillStyle = '#fff'; x.fillRect(a, HEROH, b - a, MH - HEROH); x.fillStyle = '#d3d3cf'; if (a) x.fillRect(a - 3, HEROH, 7, MH - HEROH); x.save(); x.translate(mid - 12 * 6.8, HEROH + 70); x.scale(6.8, 6.8); x.strokeStyle = K_; x.lineWidth = 1.8; x.lineCap = 'square'; x.stroke(new Path2D(ICONS[ic])); x.restore(); type(t, mid, HEROH + 326, 92, b - a - 100, K_, 'center', MID); });
 }
 const ymd2 = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /* 報到完，牌直接在這裡刻。看完只有一件事：分享 */
@@ -34,9 +33,11 @@ openIn = function (done, fresh) {
     h('div', { className: 'xf nx' }, xgo('分享這片牌', () => shareTag(t)), xgo('看我全部的牌', () => { tagAt = null; open_('tag'); }, 'w'), next ? h('p', { textContent: `再 ${next[0] - n} 場，${WIN[next[1]]}。` }) : null));
   Promise.all([loadThree(), tagFonts(t.name + (t.line || ''))]).then(() => { if (stage.isConnected) hang3(stage, { tone: metalOf(t.km), back: drawBack(t, no), front: drawFront(no), fresh }); }).catch(() => stage.append(h('div', { className: 'k2' }, tagCanvas('back', t, no, 560, t.name))));
 };
-/* 更多：原本六格照片，變成一張清單 */
-DOORS.home = () => { esc(); const row = (t, p, f) => h('button', { onclick: f }, h('b', { textContent: t }), h('span', { textContent: p }));
-  lay('more', h('h3', { textContent: '更多' }), h('div', { className: 'ml' }, row('認識 ZERO', '第一次來，先看這個', () => open_('who')), row('跑步知識', '一題一張，滑著看', () => open_('know')), row('看照片', '去找自己', () => visit(get('links').相簿連結)), row('找比賽', '台灣賽事、八大馬', () => open_('races')), row('問 Crew', '想許願、想合作，也從這裡說', () => open_('note')))); };
+/* 更多：原本的照片牆，六格剩五格 */
+DOORS.home = () => { esc(); const tile = (c, src, t, p, f) => h('button', { className: c, onclick: f }, h('img', { src, alt: '' }), h('span', {}, h('b', { textContent: t }), p ? h('small', { textContent: p }) : null));
+  lay('home', tile('h1t', 'img/h-zero.jpg?2', '認識 ZERO', '第一次來，先看這個', () => open_('who')),
+    h('div', { className: 'h2t' }, tile('', 'img/n-slow.jpg', '跑步知識', '一題一張', () => open_('know')), tile('', 'img/h-race.jpg', '找比賽', '台灣賽事、八大馬', () => open_('races'))),
+    h('div', { className: 'h2t' }, tile('', 'img/n-all.jpg', '看照片', '去找自己', () => visit(get('links').相簿連結)), tile('', 'img/h-ask.jpg?2', '問 Crew', '許願、合作都可以', () => open_('note')))); };
 /* 當天的活動頁，主要按鈕換成「我到了」 */
 const eventOld = DOORS.event;
 DOORS.event = () => { eventOld(); const ev = soonEvent(), b = $('ov').querySelector('.vb .xb'); if (ev && b && daysTo(ev.date) === 0) { b.textContent = '我到了'; b.onclick = () => open_('checkin'); }
