@@ -16,6 +16,7 @@ const TABS = {
   認識ZERO: ['什麼時候', '大字', '小字', '照片', '放上去'],
   跑步知識: ['標題', '內文', '照片', '連結', '連結的字', '放上去'],
   IG: ['日期', '說明', '貼文', '放上去', '代號', '圖'],
+  提醒: ['時間', '場次', '種類', '人數', '結果'],
 };
 /* 第一次建分頁時先放進去的內容，之後都在試算表改 */
 const SEED = {
@@ -240,9 +241,39 @@ function setupMenus() {
 /* 自己跑：補新場次的報到連結，該換大圖就換，不用換就什麼都不做 */
 function auto() {
   links_(tab_('場次').getParent()); try { igSync_(); } catch (e) { console.error('IG：' + e.message); }
+  try { remind_(); } catch (e) { console.error('提醒：' + e.message); }
   const b = bannerNow_(), old = props_().getProperty('ZERO_PAGE1'); if (props_().getProperty('ZERO_FILE') === b.file) return;
   const id = make_(page_(0, b), raw_(b.file).getBlob().getBytes(), '新的大圖'); alias_(0, id); must_(call_('post', API + 'user/all/richmenu/' + id), '設成預設');
   props_().setProperties({ ZERO_FILE: b.file, ZERO_PAGE1: id }); if (old) call_('delete', API + 'richmenu/' + old);
+}
+/* ---------- 提醒 ----------
+   只傳給自己按過「提醒我」的人，不群發。指令碼屬性 REMIND 填「開」才會動。
+   前一天晚上 7 點後傳一次；停跑就馬上傳。每一場每一種只傳一次，記在「提醒」分頁 */
+const MOOD_BG = [[/MATCHA|抹茶/i, '#b9cf63', '#12301c'], [/Brown|伯朗/i, '#f3b51b', '#2e160a'], [/天母/, '#ff2a1f', '#0c0c0c'], [/中正/, '#a3a5a1', '#0c0c0c'], [/劍/, '#ff6b2c', '#0c0c0c'], [/大稻埕/, '#7fb6e6', '#0c0c0c']];
+function remindMsg_(e, kind) {
+  const k = MOOD_BG.find(function (x) { return x[0].test(e.name + e.place); }) || [0, '#b5ade3', '#141414'], name = e.name.replace(/^[一二三四五六七八九十]+月跑程\s*[×xX]?\s*/, ''), off = kind === '停跑', w = '日一二三四五六'[new Date(e.date + 'T12:00:00+08:00').getUTCDay()];
+  const T = function (t, o) { return Object.assign({ type: 'text', text: t, wrap: true, color: k[2] }, o || {}); }, L = off ? [T('這場停跑', { size: 'xxl', weight: 'bold' }), T(name + '取消，不延期。下一場再一起跑。', { size: 'md' })]
+    : [T('明天見', { size: 'xxl', weight: 'bold' }), T(name, { size: 'md', weight: 'bold' }), T(+e.date.slice(5, 7) + '/' + +e.date.slice(8) + '（' + w + '）' + (e.time || ''), { size: 'xl', weight: 'bold', margin: 'lg' })].concat(e.place ? [T(e.place, { size: 'md' })] : [], [T('帶跑鞋、水、手機。到了按選單的「我到了」。', { size: 'sm', margin: 'lg' })]);
+  return { type: 'flex', altText: off ? name + '停跑' : '明天見，' + name + (e.time ? ' ' + e.time : ''), contents: { type: 'bubble', body: { type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '20px', backgroundColor: k[1], contents: L }, footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#0c0c0c', action: { type: 'uri', label: off ? '看下一場' : '看集合資訊', uri: LIFF_URL + LIFF_ID + '?p=event' } }] } } };
+}
+/* 這個月還能傳幾則。問不到就當作 0，寧可不傳 */
+function left_() {
+  const a = JSON.parse(must_text_(call_('get', API + 'message/quota'))), b = JSON.parse(must_text_(call_('get', API + 'message/quota/consumption')));
+  return a.type === 'none' ? 1e6 : a.type === 'limited' && b.totalUsage != null ? a.value - b.totalUsage : 0;
+}
+const must_text_ = r => { if (r.code !== 200) throw new Error('問不到剩幾則：' + r.code); return r.text; };
+function remind_() {
+  if (props_().getProperty('REMIND') !== '開' || !tab_('提醒')) return;
+  const h = +Utilities.formatDate(new Date(), 'Asia/Taipei', 'H'), t = day_(), tm = Utilities.formatDate(new Date(Date.now() + 864e5), 'Asia/Taipei', 'yyyy-MM-dd'); if (h < 8 || h > 21) return;
+  const sent = {}; read_('提醒').forEach(function (r) { sent[r['場次'] + r['種類']] = 1; });
+  events_().forEach(function (e) {
+    const kind = e.off && (e.date === tm || (e.date === t && h < parseInt(e.time || '24', 10))) ? '停跑' : !e.off && e.date === tm && h >= 19 ? '前一天' : ''; if (!kind || sent[e.id + kind]) return;
+    const ids = {}; read_('說要去').forEach(function (r) { if (r['場次'] === e.id && r.userId) ids[r.userId] = 1; }); const L = Object.keys(ids); if (!L.length) return;
+    /* 先記下來再傳，就算中途壞掉也不會重複傳 */
+    const left = left_(), ok = left >= L.length, s = tab_('提醒'); s.appendRow([now_(), e.id, kind, String(L.length), ok ? '傳送中' : '沒傳，這個月只剩 ' + left + ' 則']); const row = s.getLastRow(); if (!ok) return;
+    let bad = ''; for (let i = 0; i < L.length; i += 500) { const r = call_('post', API + 'message/multicast', JSON.stringify({ to: L.slice(i, i + 500), messages: [remindMsg_(e, kind)] })); if (r.code !== 200) bad = r.code + ' ' + r.text.slice(0, 120); }
+    s.getRange(row, 5).setValue(bad ? '沒傳成功：' + bad : '傳出去了');
+  });
 }
 /* ---------- IG ----------
    指令碼屬性放 IG_TOKEN 才會動。每三小時抓最近 30 篇，新的自己加進「IG」分頁。

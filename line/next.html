@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>ZERO LINE 精簡版預覽</title><link rel="icon" href="../logo/icon_black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@600&family=Archivo:wght@900&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css?v=12311935">
+<style>
+body{background:#ebebe8;min-height:100dvh}
+.pv{max-width:430px;margin:auto;padding:14px 14px 24px}
+.pv .ctl{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #0c0c0c;background:#fff}
+.pv .ctl.two{grid-template-columns:1fr 1fr;margin-bottom:8px}
+.pv .ctl button{height:44px;border:0;border-left:1px solid #0c0c0c;background:none;color:#0c0c0c;font:700 14px/1 "Noto Sans TC",sans-serif;padding:0;cursor:pointer}.pv .ctl button:first-child{border-left:0}.pv .ctl button[aria-pressed=true]{background:#0c0c0c;color:#fff}
+.pv .why{font-size:14px;line-height:1.6;margin:10px 2px;min-height:45px;color:#0c0c0c}
+.pv .two{gap:0}
+.pv #scr{display:flex;flex-direction:column;position:relative;inset:auto;width:100%;height:min(760px,calc(100dvh - 190px))!important;min-height:610px;border-radius:18px;background:#8fa9c4}
+.pv #ln{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 12px;gap:8px}
+.pv #hd{background:#fff;padding:12px 14px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px}.pv #hd img{width:30px;height:30px;object-fit:contain}
+.pv .bub{background:#fff;border-radius:16px;padding:10px 14px;max-width:84%;font-size:15px;line-height:1.6;white-space:pre-line;align-self:flex-start}
+.pv #menu{position:relative;display:block;background:#fff;border-top:0}.pv #menu canvas,.pv #menu img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pv #menu button,.pv #menu button:first-child{position:absolute;background:none;border:0;padding:0;margin:0}.pv #menu button:active{background:rgba(0,0,0,.12)}
+.pv .nud{width:78%;border-radius:16px;overflow:hidden;background:#fff}.pv .nud div{padding:14px 16px;line-height:1.5}.pv .nud b{font-size:24px;font-weight:900;display:block;line-height:1.25}.pv .nud p{margin:0;font-size:14px}.pv .nud strong{font-size:19px;display:block;margin-top:6px}.pv .nud small{font-size:13px;display:block;margin-top:6px}.pv .nud button{width:100%;height:44px;border:0;background:#0c0c0c;color:#fff;font:700 14px/1 inherit;font-family:inherit}
+.pv .bar{background:#fff;text-align:center;font-size:13px;line-height:36px;height:36px;border-top:1px solid #ddd;flex:none}
+</style></head><body>
+<div class="pv">
+<div class="ctl two" role="group" aria-label="版本"><button data-v="new" aria-pressed="true">精簡版</button><button data-v="old" aria-pressed="false">現在線上的</button></div>
+<div class="ctl" role="group" aria-label="哪一天"><button data-d="2027-01-04" aria-pressed="true">平常</button><button data-d="2027-01-06" aria-pressed="false">前一天</button><button data-d="2027-01-07" aria-pressed="false">跑步當天</button><button data-d="2027-01-08" aria-pressed="false">跑完隔天</button></div>
+<p class="why" id="why" role="status"></p>
+<div id="scr"><div id="hd"><img src="../logo/icon_black.png" alt="">ZERO Running Crew</div><div id="ln"></div><div id="menu"></div><div class="bar">看活動 ▾</div><div id="ov" hidden role="main"></div></div>
+</div>
+<div id="boot" hidden></div><div class="sr" id="rcsay" role="status"></div><div id="flash" role="status" hidden></div>
+<script>/* 預覽用的假日期和假資料。不連後台，不會真的報到 */
+const RD = Date; let NOW = '2027-01-04'; Date = class extends RD { constructor(...a) { a.length ? super(...a) : super(NOW + 'T19:40:00'); } static now() { return RD.now(); } };</script>
+<script src="js/core.js?v=12311935"></script><script src="js/data.js?v=12311935"></script><script src="js/races.js?v=12311935"></script><script src="js/world.js?v=12311935"></script><script src="js/going.js?v=12311935"></script><script src="js/note.js?v=12311935"></script><script src="js/together.js?v=12311935"></script><script src="js/checkin.js?v=12311935"></script><script src="js/metal.js?v=12311935"></script><script src="js/tag.js?v=12311935"></script><script src="js/routes.js?v=12311935"></script><script src="js/tagfilm.js?v=12311935"></script><script src="js/card.js?v=12311935"></script><script src="js/next.js?v=12311935"></script>
+<script>
+const Q = new URLSearchParams(), OA = '@804fgkze'; let stack = [], S0 = {}, VER = 'new', PLAN = [];
+const OLD = [{ id: 'p1', date: '2026-12-12', name: '太空任務', km: 7, line: '第一次來，不知道要站哪裡。' }, { id: 'p2', date: '2026-11-14', name: '扶輪公園', km: 5, line: '不是來跑步的，是來找朋友。' }].reverse();
+const LIVE = { list: [], unlock: [], today: null, moods: [3, 5, 2, 4, 1, 2], moodMine: null, tog: { no: '012', runs: 2, km: 12, tags: OLD.slice(), got: {}, old: false },
+  go: async () => { LIVE.list = [{ me: true }]; }, note: async () => {}, claim: async (k, v) => { LIVE.tog.got[k] = v; }, vote: async () => {}, share: async () => true, open(u) { window.open(u, '_blank', 'noopener'); }, say(t) { while (stack.length) stack.pop(); $('ov').hidden = true; bub('你會傳：' + t); }, close() { stack.pop(); const at = stack.at(-1); if (at) DOORS[at[0]](at[1]); else { $('ov').hidden = true; $('ov').replaceChildren(); } },
+  checkin: async m => { LIVE.moods[m]++; LIVE.moodMine = m; give(m); } };
+const give = m => { const e = events().find(x => x.date === '2027-01-07'); if (e && !LIVE.tog.tags.some(t => t.id === e.id)) { LIVE.tog.tags.push({ id: e.id, date: e.date, name: runFrom(e).name, km: e.km || 7, line: MOODS[m] + '。' }); LIVE.tog.runs = 3; LIVE.tog.km += 7; } };
+function open_(n, a) { if (!DOORS[n]) n = 'home'; stack.push([n, a]); if (n === 'checkin' && LIVE.moodMine != null) openIn(true); else DOORS[n](a); }
+const bub = t => $('ln').replaceChildren(h('div', { className: 'bub', textContent: t }));
+/* 前一天晚上 LINE 自己傳的提醒 */
+const nudge = ev => { const K = skinOf(runFrom(ev)), d = md(ev.date); $('ln').replaceChildren(h('div', { className: 'nud' }, h('div', { style: `background:${K.bg};color:${K.ink}` }, h('b', { textContent: '明天見' }), h('p', { textContent: runFrom(ev).name }), h('strong', { textContent: `${d.s}（${d.w}）${ev.time}` }), h('p', { textContent: ev.place }), h('small', { textContent: '帶跑鞋、水、手機。到了按選單的「我到了」。' })), h('button', { textContent: '看集合資訊', onclick: () => open_('event') }))); };
+const WHY = { new: { soon: '只問你一件事：要不要去。', eve: '前一天晚上，LINE 自己傳這則給按過「提醒我」的人。', day: '整條都是「我到了」。到現場只有這一顆要按。', after: '跑完，牌就在這裡等你。' }, old: '兩頁選單，加上「更多」裡面六格。你可以點上面的分頁切換。' };
+const SAY = { soon: '報名、到了按「我到了」、拿跑牌。\n就這三步。', eve: '明天 20:00，圓山捷運站。\n帶跑鞋、水、手機。', day: '到了嗎？按下面的「我到了」。', after: '昨天那一場，刻上去了。' };
+let page = 1;
+async function paint() {
+  const u = menuStage(NOW), box = $('menu'); LIVE.today = u.k === 'day' ? u.ev : null; if (u.k === 'after') give(0); else if (u.k !== 'day' || LIVE.moodMine == null) { LIVE.tog.tags = OLD.slice(); LIVE.tog.runs = 2; LIVE.moodMine = null; }
+  document.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === NOW)); document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === VER));
+  $('why').textContent = VER === 'new' ? WHY.new[u.k] || '' : WHY.old; if (u.k === 'eve' && VER === 'new') nudge(u.ev); else if (VER === 'new') bub(SAY[u.k] || ''); else $('ln').replaceChildren(); const at = (x, y, w, hh, label, f) => h('button', { 'aria-label': label, onclick: f, style: `left:${x / 25}%;top:${y / 16.86}%;width:${w / 25}%;height:${hh / 16.86}%` });
+  if (VER === 'old') { let f = PLAN[0]?.file; PLAN.forEach(x => { if (x.from <= NOW) f = x.file; }); box.replaceChildren(h('img', { src: 'menu/' + (page === 1 ? f : 'ZERO_menu_2.jpg'), alt: '現在線上的選單' }), at(0, 0, 1250, 250, '活動', () => { page = 1; paint(); }), at(1250, 0, 1250, 250, 'ZERO', () => { page = 2; paint(); })); return; }
+  const cv = h('canvas', { width: 2500, height: 1686, role: 'img', 'aria-label': `${u.say}，${u.cta}` }); await drawMenu(cv, u); const go = { hero: () => open_(u.go), tag: () => { tagAt = null; open_('tag'); }, all: () => visit(LINKS.報名連結), more: () => open_('home') }, name = { hero: u.cta, tag: '我的跑牌', all: '全部場次', more: '更多' };
+  box.replaceChildren(cv, ...MENU_AREAS.map(([k, x, y, w, hh]) => at(x, y, w, hh, name[k], go[k])));
+}
+document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { NOW = b.dataset.d; stack = []; $('ov').hidden = true; $('ov').replaceChildren(); paint(); });
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VER = b.dataset.v; page = 1; stack = []; $('ov').hidden = true; $('ov').replaceChildren(); paint(); });
+Promise.all([fetch('menu/content.json').then(r => r.json()), fetch('menu/plan.json').then(r => r.json()).catch(() => ({ plan: [] }))]).then(([d, p]) => { eventsNow = d.events; KNOW = d.know || []; STORY_ = d.who; PICS = d.pics || {}; PLAN = p.plan; paint(); });
+</script></body></html>

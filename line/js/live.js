@@ -98,7 +98,7 @@ async function show_(name, arg) {
       return renew().then(() => { if (!known) $('flash').hidden = true; }, e => { if (!known) { $('flash').hidden = true; if (stack.at(-1)?.[0] === name) sorry(e.say || '打不開，等一下再試。', e.code === 'soon' ? null : () => { S0 = null; show_(name, arg); }); } }); }
     if (!live || !S0) { $('ov').hidden = true; $('boot').hidden = false; const slow = setTimeout(() => $('bootsay').textContent = '在找你的資料', 1200); try { await load(); } catch (e) { $('boot').hidden = true; return sorry(e.say || '打不開，等一下再試。', e.code === 'soon' ? null : () => show_(name, arg)); } finally { clearTimeout(slow); $('bootsay').textContent = ''; } }
     if (stack.at(-1)?.[0] !== name) return;
-    if (name === 'checkin' && !LIVE.today) { $('boot').hidden = true; return sorry('報到要在現場掃 QR'); }
+    if (name === 'checkin' && !LIVE.today) { $('boot').hidden = true; return typeof scanIn === 'function' ? scanIn() : sorry('報到要在現場掃 QR'); }
   }
   $('boot').hidden = true; if (name === 'checkin' && LIVE.moodMine != null) openIn(true); else DOORS[name](arg);
 }
