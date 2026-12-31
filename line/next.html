@@ -3,7 +3,7 @@
 <title>ZERO LINE 精簡版預覽</title><link rel="icon" href="../logo/icon_black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@600&family=Archivo:wght@900&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=12311145">
+<link rel="stylesheet" href="style.css?v=12311540">
 <style>
 body{background:#ebebe8;min-height:100dvh}
 .pv{max-width:430px;margin:auto;padding:14px 14px 24px}
@@ -30,7 +30,7 @@ body{background:#ebebe8;min-height:100dvh}
 <div id="boot" hidden></div><div class="sr" id="rcsay" role="status"></div><div id="flash" role="status" hidden></div>
 <script>/* 預覽用的假日期和假資料。不連後台，不會真的報到 */
 const RD = Date; let NOW = '2027-01-04'; Date = class extends RD { constructor(...a) { a.length ? super(...a) : super(NOW + 'T19:40:00'); } static now() { return RD.now(); } };</script>
-<script src="js/core.js?v=12311145"></script><script src="js/data.js?v=12311145"></script><script src="js/races.js?v=12311145"></script><script src="js/world.js?v=12311145"></script><script src="js/going.js?v=12311145"></script><script src="js/note.js?v=12311145"></script><script src="js/together.js?v=12311145"></script><script src="js/checkin.js?v=12311145"></script><script src="js/metal.js?v=12311145"></script><script src="js/tag.js?v=12311145"></script><script src="js/routes.js?v=12311145"></script><script src="js/tagfilm.js?v=12311145"></script><script src="js/card.js?v=12311145"></script><script src="js/next.js?v=12311145"></script>
+<script src="js/core.js?v=12311540"></script><script src="js/data.js?v=12311540"></script><script src="js/races.js?v=12311540"></script><script src="js/world.js?v=12311540"></script><script src="js/going.js?v=12311540"></script><script src="js/note.js?v=12311540"></script><script src="js/together.js?v=12311540"></script><script src="js/checkin.js?v=12311540"></script><script src="js/metal.js?v=12311540"></script><script src="js/tag.js?v=12311540"></script><script src="js/routes.js?v=12311540"></script><script src="js/tagfilm.js?v=12311540"></script><script src="js/card.js?v=12311540"></script><script src="js/next.js?v=12311540"></script><script src="js/mine.js?v=12311540"></script>
 <script>
 const Q = new URLSearchParams(), OA = '@804fgkze'; let stack = [], S0 = {}, VER = 'new', PLAN = [];
 const OLD = [{ id: 'p1', date: '2026-12-12', name: '太空任務', km: 7, line: '第一次來，不知道要站哪裡。' }, { id: 'p2', date: '2026-11-14', name: '扶輪公園', km: 5, line: '不是來跑步的，是來找朋友。' }].reverse();
@@ -42,7 +42,7 @@ function open_(n, a) { if (!DOORS[n]) n = 'home'; stack.push([n, a]); if (n === 
 const bub = t => $('ln').replaceChildren(h('div', { className: 'bub', textContent: t }));
 /* 前一天晚上 LINE 自己傳的提醒 */
 const nudge = ev => { const d = md(ev.date); $('ln').replaceChildren(h('div', { className: 'nud' }, h('div', {}, h('b', { textContent: '明天見' }), h('p', { textContent: runFrom(ev).name }), h('strong', { textContent: `${d.s}（${d.w}）${ev.time}` }), h('p', { textContent: ev.place }), h('small', { textContent: '帶跑鞋、水、手機。到了按選單的「我到了」。' })), h('button', { textContent: '看集合資訊', onclick: () => open_('event') }))); };
-const WHY = { new: { soon: '只問你一件事：要不要去。', eve: '前一天晚上，LINE 自己傳這則給按過「提醒我」的人。', day: '到現場，只有這一顆要按。', after: '跑完，牌就在這裡等你。' }, old: '兩頁選單，加上「更多」裡面六格。你可以點上面的分頁切換。' };
+const WHY = { new: { soon: '大圖問你要不要去。左下「我的」：跑牌、下一場、目標賽事都在一頁。', eve: '前一天晚上，LINE 自己傳這則給按過「提醒我」的人。', day: '到現場，只有這一顆要按。', after: '跑完，牌就在這裡等你。' }, old: '兩頁選單，加上「更多」裡面六格。你可以點上面的分頁切換。' };
 const SAY = { soon: '報名、到了按「我到了」、拿跑牌。\n就這三步。', eve: '明天 20:00，圓山捷運站。\n帶跑鞋、水、手機。', day: '到了嗎？按下面的「我到了」。', after: '昨天那一場，刻上去了。' };
 let page = 1;
 async function paint() {
@@ -50,7 +50,7 @@ async function paint() {
   document.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === NOW)); document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === VER));
   $('why').textContent = VER === 'new' ? WHY.new[u.k] || '' : WHY.old; if (u.k === 'eve' && VER === 'new') nudge(u.ev); else if (VER === 'new') bub(SAY[u.k] || ''); else $('ln').replaceChildren(); const at = (x, y, w, hh, label, f) => h('button', { 'aria-label': label, onclick: f, style: `left:${x / 25}%;top:${y / 16.86}%;width:${w / 25}%;height:${hh / 16.86}%` });
   if (VER === 'old') { let f = PLAN[0]?.file; PLAN.forEach(x => { if (x.from <= NOW) f = x.file; }); box.replaceChildren(h('img', { src: 'menu/' + (page === 1 ? f : 'ZERO_menu_2.jpg'), alt: '現在線上的選單' }), at(0, 0, 1250, 250, '活動', () => { page = 1; paint(); }), at(1250, 0, 1250, 250, 'ZERO', () => { page = 2; paint(); })); return; }
-  const cv = h('canvas', { width: 2500, height: 1686, role: 'img', 'aria-label': `${u.say}，${u.cta}` }); await drawMenu(cv, u); const go = { hero: () => open_(u.go), tag: () => { tagAt = null; open_('tag'); }, all: () => visit(LINKS.報名連結), more: () => open_('home') }, name = { hero: u.cta, tag: '我的跑牌', all: '全部場次', more: '更多' };
+  const cv = h('canvas', { width: 2500, height: 1686, role: 'img', 'aria-label': `${u.say}，${u.cta}` }); await drawMenu(cv, u); const go = { hero: () => open_(u.go), tag: () => open_('mine'), all: () => visit(LINKS.報名連結), more: () => open_('home') }, name = { hero: u.cta, tag: '我的', all: '全部場次', more: '更多' };
   box.replaceChildren(cv, ...MENU_AREAS.map(([k, x, y, w, hh]) => at(x, y, w, hh, name[k], go[k])));
 }
 document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { NOW = b.dataset.d; stack = []; $('ov').hidden = true; $('ov').replaceChildren(); paint(); });

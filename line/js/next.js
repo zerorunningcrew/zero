@@ -11,7 +11,7 @@ function menuStage(day) {
 const MENU_AREAS = [['hero', 0, 0, MW, HEROH], ['tag', 0, HEROH, 1250, MH - HEROH], ['all', 1250, HEROH, 625, MH - HEROH], ['more', 1875, HEROH, 625, MH - HEROH]];
 async function drawMenu(cv, u) {
   const c = cv.getContext('2d'), ev = u.ev, r = ev ? runFrom(ev) : { name: '', place: '', date: ymd2(new Date()), km: 5 }; cv.width = MW; cv.height = MH;
-  const [, , , , im] = await Promise.all([cardFonts(r), document.fonts.load(zh(100, 900), u.say + u.cta + '我的跑牌一場拿片全部次更多0123456789'), document.fonts.load(zh(80), r.name + r.place), tagFonts(r.name), u.k === 'after' ? null : image(shotOf(r)).catch(() => null)]);
+  const [, , , , im] = await Promise.all([cardFonts(r), document.fonts.load(zh(100, 900), u.say + u.cta + '我的跑牌下一場比賽、全部次更多0123456789'), document.fonts.load(zh(80), r.name + r.place), tagFonts(r.name), u.k === 'after' ? null : image(shotOf(r)).catch(() => null)]);
   const x = 90; c.save(); c.beginPath(); c.rect(0, 0, MW, HEROH); c.clip(); c.fillStyle = '#0c0c0c'; c.fillRect(0, 0, MW, HEROH);
   if (im) { const k = MW / im.width; c.drawImage(im, 0, (HEROH - im.height * k) * .55, MW, im.height * k); const g = c.createLinearGradient(0, 0, MW, 0); g.addColorStop(0, 'rgba(0,0,0,.78)'); g.addColorStop(.75, 'rgba(0,0,0,.18)'); c.fillStyle = g; c.fillRect(0, 0, MW, HEROH); }
   if (u.k === 'after') { c.save(); c.translate(1960, 560); c.rotate(.1); c.scale(1.02, 1.02); c.translate(-280, -500); paintTag(c, 'back', { name: r.name, date: r.date, km: r.km, line: '' }, ''); c.restore(); txt(c, '這一天，', x - 8, 360, zh(230, 900), '#fff', -8); txt(c, '刻上去了', x - 8, 640, zh(230, 900), '#fff', -8); }
@@ -21,7 +21,7 @@ async function drawMenu(cv, u) {
   const full = u.k === 'day', bh = 280, by = HEROH - bh, bw = full ? MW : 1180; c.fillStyle = '#ff1a1a'; c.fillRect(0, by, bw, bh); txt(c, u.cta, full ? MW / 2 : bw / 2, by + 192, zh(146, 900), '#fff', 0, 'center'); c.restore();
   c.fillStyle = '#fff'; c.fillRect(0, HEROH, MW, MH - HEROH); c.fillStyle = '#d8d8d4'; c.fillRect(1248, HEROH, 4, 440); c.fillRect(1873, HEROH, 4, 440);
   c.save(); c.beginPath(); c.rect(0, HEROH, 1250, 440); c.clip(); c.translate(230, HEROH + 300); c.rotate(-.13); c.scale(.46, .46); c.translate(-280, -500); paintTag(c, 'front', null, ''); c.restore();
-  txt(c, '我的跑牌', 440, HEROH + 212, zh(136, 900), INK, -3); txt(c, '跑一場，拿一片', 446, HEROH + 320, zh(74, 500), '#5a5a5a'); txt(c, '全部場次', 1562, HEROH + 250, zh(100), INK, 0, 'center'); txt(c, '更多', 2187, HEROH + 250, zh(100), INK, 0, 'center');
+  txt(c, '我的', 440, HEROH + 212, zh(150, 900), INK, -3); txt(c, '跑牌、下一場、比賽', 446, HEROH + 320, zh(74, 500), '#5a5a5a'); txt(c, '全部場次', 1562, HEROH + 250, zh(100), INK, 0, 'center'); txt(c, '更多', 2187, HEROH + 250, zh(100), INK, 0, 'center');
 }
 const ymd2 = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /* 報到完，牌直接在這裡刻。看完只有一件事：分享 */
