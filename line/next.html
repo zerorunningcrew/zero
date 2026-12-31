@@ -3,14 +3,14 @@
 <title>ZERO LINE 精簡版預覽</title><link rel="icon" href="../logo/icon_black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@600&family=Archivo:wght@900&family=Space+Mono:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=12311800"><link rel="stylesheet" href="next.css?v=12311800">
+<link rel="stylesheet" href="style.css?v=12311810"><link rel="stylesheet" href="next.css?v=12311810">
 <style>
 body{background:#ebebe8;min-height:100dvh}
 .pv{max-width:430px;margin:auto;padding:14px 14px 24px}
 .pv .ctl{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #0c0c0c;background:#fff}
 .pv .ctl.two{grid-template-columns:1fr 1fr;margin-bottom:8px}
 .pv .ctl button{height:44px;border:0;border-left:1px solid #0c0c0c;background:none;color:#0c0c0c;font:700 14px/1 "Noto Sans TC",sans-serif;padding:0;cursor:pointer}.pv .ctl button:first-child{border-left:0}.pv .ctl button[aria-pressed=true]{background:#0c0c0c;color:#fff}
-.pv .ctl.runs{margin-top:8px}
+.pv .ctl.runs{margin-top:8px;grid-template-columns:repeat(3,1fr)}
 .pv .why{font-size:14px;line-height:1.6;margin:10px 2px;min-height:45px;color:#0c0c0c}
 .pv .two{gap:0}
 .pv #scr{transform:none;display:flex;flex-direction:column;position:relative;inset:auto;width:100%;height:min(760px,calc(100dvh - 242px))!important;min-height:610px;border-radius:18px;background:#8fa9c4}
@@ -26,14 +26,14 @@ body{background:#ebebe8;min-height:100dvh}
 <div class="pv">
 <div class="ctl two" role="group" aria-label="版本"><button data-v="new" aria-pressed="true">精簡版</button><button data-v="old" aria-pressed="false">現在線上的</button></div>
 <div class="ctl" role="group" aria-label="哪一天"><button data-d="2027-01-04" aria-pressed="true">平常</button><button data-d="2027-01-06" aria-pressed="false">前一天</button><button data-d="2027-01-07" aria-pressed="false">跑步當天</button><button data-d="2027-01-08" aria-pressed="false">跑完隔天</button></div>
-<div class="ctl runs" role="group" aria-label="假裝跑了幾場"><button data-n="2" aria-pressed="true">跑了 2 場</button><button data-n="5" aria-pressed="false">5 場</button><button data-n="15" aria-pressed="false">15 場</button><button data-n="50" aria-pressed="false">50 場</button></div>
+<div class="ctl runs" role="group" aria-label="假裝跑了幾場"><button data-n="2" aria-pressed="true">跑了 2 場</button><button data-n="5" aria-pressed="false">5 場</button><button data-n="15" aria-pressed="false">15 場</button></div>
 <p class="why" id="why" role="status"></p>
 <div id="scr"><div id="hd"><img src="../logo/icon_black.png" alt="">ZERO Running Crew</div><div id="ln"></div><div id="menu"></div><div class="bar">看活動 ▾</div><div id="ov" hidden role="main"></div></div>
 </div>
 <div id="boot" hidden></div><div class="sr" id="rcsay" role="status"></div><div id="flash" role="status" hidden></div>
 <script>/* 預覽用的假日期和假資料。不連後台，不會真的報到 */
 const RD = Date; let NOW = '2027-01-04'; Date = class extends RD { constructor(...a) { a.length ? super(...a) : super(NOW + 'T19:40:00'); } static now() { return RD.now(); } };</script>
-<script src="js/core.js?v=12311800"></script><script src="js/data.js?v=12311800"></script><script src="js/races.js?v=12311800"></script><script src="js/world.js?v=12311800"></script><script src="js/going.js?v=12311800"></script><script src="js/note.js?v=12311800"></script><script src="js/together.js?v=12311800"></script><script src="js/checkin.js?v=12311800"></script><script src="js/metal.js?v=12311800"></script><script src="js/tag.js?v=12311800"></script><script src="js/routes.js?v=12311800"></script><script src="js/tagfilm.js?v=12311800"></script><script src="js/card.js?v=12311800"></script><script src="js/next.js?v=12311800"></script><script src="js/mine.js?v=12311800"></script>
+<script src="js/core.js?v=12311810"></script><script src="js/data.js?v=12311810"></script><script src="js/races.js?v=12311810"></script><script src="js/world.js?v=12311810"></script><script src="js/going.js?v=12311810"></script><script src="js/note.js?v=12311810"></script><script src="js/together.js?v=12311810"></script><script src="js/checkin.js?v=12311810"></script><script src="js/metal.js?v=12311810"></script><script src="js/tag.js?v=12311810"></script><script src="js/routes.js?v=12311810"></script><script src="js/tagfilm.js?v=12311810"></script><script src="js/card.js?v=12311810"></script><script src="js/next.js?v=12311810"></script><script src="js/mine.js?v=12311810"></script>
 <script>
 const Q = new URLSearchParams(), OA = '@804fgkze'; let stack = [], S0 = {}, VER = 'new', PLAN = [];
 const OLD = [{ id: 'p1', date: '2026-12-12', name: '太空任務', km: 7, line: '第一次來，不知道要站哪裡。' }, { id: 'p2', date: '2026-11-14', name: '扶輪公園', km: 5, line: '不是來跑步的，是來找朋友。' }].reverse();
@@ -63,5 +63,5 @@ document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { BASE = pa
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VER = b.dataset.v; page = 1; stack = []; $('ov').hidden = true; $('ov').replaceChildren(); paint(); });
 Promise.all([fetch('menu/content.json').then(r => r.json()), fetch('menu/plan.json').then(r => r.json()).catch(() => ({ plan: [] }))]).then(([d, p]) => { eventsNow = d.events; KNOW = d.know || []; STORY_ = d.who; PICS = d.pics || {}; PLAN = p.plan; paint().then(() => { if (new URLSearchParams(location.search).get('p') === 'mine') open_('mine'); }); });
 /* 手機會記住舊的頁面：打開時問一次有沒有新版，有就換 */
-const VNOW = '12311800'; fetch('next.html?c=' + RD.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const v = (t.match(/VNOW = '(\d+)'/) || [])[1], u = new URL(location.href); if (v && v !== VNOW && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u); } }).catch(() => {});
+const VNOW = '12311810'; fetch('next.html?c=' + RD.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const v = (t.match(/VNOW = '(\d+)'/) || [])[1], u = new URL(location.href); if (v && v !== VNOW && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u); } }).catch(() => {});
 </script></body></html>

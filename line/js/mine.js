@@ -1,6 +1,6 @@
 /* ---- 我的 ---- 一張卡、一張票、跑過的每一片。卡和票有兩種樣子，自己選。先給預覽頁用 */
 {
-const ME = { on: {}, kind: 'pop', name: '', bg: null, fam: 'mix', lay: 'big', glow: 0, img: 5 };
+const ME = { on: {}, kind: 'pop', name: '', bg: null, fam: 'mix', glow: 0, img: 5 };
 const KIND = [['pop', '繽紛', '#ffc83d'], ['red', '個性', '#c4281b']];
 const NS = 'http://www.w3.org/2000/svg', sv = (t, p, ...c) => { const e = document.createElementNS(NS, t); for (const k in p) e.setAttribute(k, p[k]); e.append(...c); return e; };
 /* 彩色那款：跑一場多一個圖案。畫在 -50 到 50 的格子裡 */
@@ -8,8 +8,8 @@ const wavy = (n, a) => 'M' + Array.from({ length: 241 }, (_, i) => { const t = i
 const BITS = ['M-36 0a36 50 0 1 0 72 0a36 50 0 1 0-72 0M-15 0a15 26 0 1 0 30 0a15 26 0 1 0-30 0', 'M-45 22A45 45 0 0 1 45 22Z', wavy(4, .24), 'M-42-42A84 84 0 0 1 42 42H-42Z', 'M-22-28a22 22 0 0 1 44 0V28a22 22 0 0 1-44 0Z', wavy(6, .3), 'M-42 42V0a42 42 0 0 1 84 0V42H16V0a16 16 0 0 0-32 0V42Z', 'M-34 0a34 48 0 1 0 68 0a34 48 0 1 0-68 0'];
 const POPS = ['#ff4a2e', '#3f6fe0', '#fff3da', '#1f6b4a', '#f7a8cc', '#141414'];
 const bits = (list, w, hh) => sv('svg', { class: 'art bg', viewBox: `0 0 ${w} ${hh}`, preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' }, ...list.map(([k, x, y, s, a, c]) => sv('path', { d: BITS[k % BITS.length], fill: c, 'fill-rule': 'evenodd', transform: `translate(${x} ${y}) rotate(${a}) scale(${s})` })));
-/* 圖案有幾個就是跑了幾場。1 場粉紅、5 場黃、15 場珠光、50 場黑，圖案長大、撐滿整張 */
-const STEP = [[1, 'pink'], [5, 'sun'], [15, 'pearl'], [50, 'ink']], OPEN = { 5: '底色自己選', 15: '圖案自己選', 50: '圖案放到最大' }, OPENR = { 5: '光的顏色自己選', 15: '換一張底圖', 50: '多兩種光' };
+/* 圖案有幾個就是跑了幾場。1 場粉紅、5 場黃、15 場珠光 */
+const STEP = [[1, 'pink'], [5, 'sun'], [15, 'pearl']], OPEN = { 5: '底色自己選', 15: '圖案自己選' }, OPENR = { 5: '光的顏色自己選', 15: '換一張底圖' };
 const GROUND = { pink: ['粉紅', '#f6b7d0', '#141414'], sun: ['黃', '#ffc83d', '#141414'], lilac: ['淺紫', '#b8a8ef', '#141414'], lime: ['草綠', '#cfe06a', '#141414'], cream: ['米白', '#f3eee1', '#141414'], ink: ['黑', '#111112', '#ffffff'], pearl: ['珠光', '#e9e6f2', '#141414'] };
 const PAL = ['#ff4a2e', '#fff3da', '#3f6fe0', '#f7a8cc', '#1f6b4a', '#ffc83d', '#b9a9f2', '#cfe06a'], NOT = { pink: [3], sun: [5], lilac: [6], lime: [7, 5], cream: [1], ink: [4], pearl: [1, 5] };
 const FAM = { mix: ['全部', [5, 0, 8, 7, 2, 1, 4, 3]], flower: ['花', [5, 2]], round: ['圓', [0, 7, 8, 4]], cut: ['角', [3, 1, 6]] }, GLOW = [['紅', '#c4281b', ''], ['藍', '#2a55c9', 'hue-rotate(222deg) saturate(1.05)'], ['綠', '#1c8a55', 'hue-rotate(142deg) saturate(.8)'], ['紫', '#8a35c9', 'hue-rotate(275deg)'], ['金', '#b98a2e', 'hue-rotate(38deg) brightness(1.25) saturate(.75)'], ['白', '#8d9294', 'grayscale(1) brightness(1.7)']];
@@ -17,7 +17,6 @@ const stepOf = n => STEP.filter(s => n >= s[0]).pop() || STEP[0], groundOf = (n,
 const SPOT = { 1: [[100, 158, 1.72]], 2: [[78, 112, 1.12], [126, 214, .98]], 3: [[64, 98, 1], [144, 150, .86], [80, 226, .92]], 4: [[62, 92, .98], [148, 118, .82], [66, 190, .84], [142, 226, .94]], 5: [[60, 88, .96], [152, 114, .82], [86, 172, .8], [148, 224, .96], [50, 246, .74]] };
 BITS[8] = 'M-45-5C-45-55 10-50 17-17C25 5 50-5 47 22C42 55-45 47-45-5Z';
 function popCard(n, g, own) { const pal = PAL.filter((_, i) => !(NOT[g] || []).includes(i)), kinds = FAM[own && n >= 15 ? ME.fam : 'mix'][1], m = Math.min(n, 60), c = m < 19 ? 3 : m < 33 ? 4 : 5, r = Math.ceil(m / c), cw = 180 / c, ch = 226 / r, s = Math.min(cw, ch) / 100 * .94;
-  if (n >= 50) return bits(own && ME.lay === 'bloom' ? [[2.85, 6], [2.2, 36], [1.6, 6], [1.02, 36], [.42, 6]].map(([z, a], i) => [5, 100, 158, z, a, pal[(i * 3) % pal.length]]) : [[74, 116, 2.05, 8, 0], [166, 186, 1.5, 24, 3], [58, 220, 1.12, -16, 5], [134, 246, .98, 10, 2]].map(([x, y, z, a, q], i) => [kinds[[0, 2, 1, 4][i] % kinds.length], x, y, z, a, pal[q % pal.length]]), 200, 317);
   const L = SPOT[n] || Array.from({ length: m }, (_, i) => [10 + cw * (i % c + .5), 48 + ch * ((i / c | 0) + .5) + (i % c % 2 ? 3 : -2), s]);
   return bits(L.map(([x, y, z], i) => { const f = n > 5 ? i * 3 + (i / 8 | 0) : i; return [kinds[f % kinds.length], x, y, z, n === 1 ? 6 : (i * 47) % 50 - 24, pal[(i * (n > 5 && pal.length % 2 ? 2 : 1) + (n > 5 ? i / pal.length | 0 : 0)) % pal.length]]; }), 200, 317); }
 function zCard(k, name, no, since, n, own) {
@@ -50,9 +49,9 @@ function openMine(keepY) {
   /* 打開了才看得到的選項 */
   const opt = (t, list, now, set) => h('div', { className: 'yzq', role: 'group', 'aria-label': t }, h('span', { textContent: t }), h('div', {}, list.map(([id, label, c]) => h('button', { className: c ? 'dot' : '', 'aria-pressed': now === id, 'aria-label': label, title: label, style: c ? `--d:${c}` : '', textContent: c ? '' : label, onclick: () => { set(id); buzz(20); again(); } }))));
   const PEARL = 'linear-gradient(135deg,#ffd9e8,#cfdcff 45%,#d9f3e4 70%,#ffe9c4)', mine = peek ? null : k === 'pop'
-    ? [n >= 5 ? opt('底色', Object.entries(GROUND).filter(([id]) => id !== 'pearl' || n >= 15).map(([id, v]) => [id, v[0], id === 'pearl' ? PEARL : v[1]]), groundOf(n, true), v => ME.bg = v) : null, n >= 15 ? opt('圖案', Object.entries(FAM).map(([id, v]) => [id, v[0]]), ME.fam, v => ME.fam = v) : null, n >= 50 ? opt('排法', [['big', '放大'], ['bloom', '開成一朵']], ME.lay, v => ME.lay = v) : null]
-    : [n >= 5 ? opt('光', GLOW.slice(0, n >= 50 ? 6 : 4).map((v, i) => [i, v[0], v[1]]), ME.glow, v => ME.glow = v) : null, n >= 15 ? opt('底圖', [[5, 'ZERO'], [4, '只有光']], ME.img, v => ME.img = v) : null];
-  const own = h('div', { className: 'yzp ' + k }, slot, n < 50 ? later : null, mine, h('div', { className: 'yzy' }, h('b', { textContent: 'Style' }), h('span', { textContent: '風格' })), pick, h('label', { className: 'yzn' }, h('span', { textContent: '卡上的名字' }), inp));
+    ? [n >= 5 ? opt('底色', Object.entries(GROUND).filter(([id]) => id !== 'pearl' || n >= 15).map(([id, v]) => [id, v[0], id === 'pearl' ? PEARL : v[1]]), groundOf(n, true), v => ME.bg = v) : null, n >= 15 ? opt('圖案', Object.entries(FAM).map(([id, v]) => [id, v[0]]), ME.fam, v => ME.fam = v) : null]
+    : [n >= 5 ? opt('光', GLOW.slice(0, n >= 15 ? 6 : 4).map((v, i) => [i, v[0], v[1]]), ME.glow, v => ME.glow = v) : null, n >= 15 ? opt('底圖', [[5, 'ZERO'], [4, '只有光']], ME.img, v => ME.img = v) : null];
+  const own = h('div', { className: 'yzp ' + k }, slot, n < 15 ? later : null, mine, h('div', { className: 'yzy' }, h('b', { textContent: 'Style' }), h('span', { textContent: '風格' })), pick, h('label', { className: 'yzn' }, h('span', { textContent: '卡上的名字' }), inp));
   let next = null; if (ev) { const my = ME.on[ev.id] ??= { going: false, ring: false }, l = daysTo(ev.date);
     next = h('div', { className: 'yzp p ' + k, id: 'ztk' }, h('h3', { className: 'yzh', textContent: my.going ? '你的票' : '下一場' }), zTicket(ev, k, name, my),
       h('div', { className: 'yzg' }, my.going ? [l === 0 ? h('button', { textContent: '我到了', 'aria-pressed': true, onclick: () => open_('checkin') }) : h('button', { textContent: my.ring ? '前一天叫你' : '前一天叫我', 'aria-pressed': my.ring, onclick: () => { my.ring = !my.ring; buzz(20); again(); } }), h('button', { textContent: '傳給朋友', onclick: () => open_('invite') }), h('button', { textContent: '集合資訊', onclick: () => open_('event') }), h('button', { className: 'x', textContent: '這次不去了', onclick: () => { my.going = false; again(); } })] : h('button', { textContent: '先看這場在哪', onclick: () => open_('event') }))); }
