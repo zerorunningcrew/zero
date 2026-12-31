@@ -30,7 +30,8 @@
 .yzt.new .q{animation:zf .55s cubic-bezier(.2,.9,.3,1.1)}.yzt.new{animation:zu .5s ease-out}@keyframes zf{from{transform:perspective(700px) rotateX(-88deg);transform-origin:top}to{transform:none;transform-origin:top}}@keyframes zu{40%{transform:translateY(-8px) rotate(-.7deg)}}
 .yzg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}#ov .yzg button{flex:1;min-height:46px;border:1.5px solid #141414;border-radius:99px;background:none;color:#141414;font:700 14px/1 "Noto Sans TC",sans-serif;padding:0 12px;white-space:nowrap}#ov .yzg button[aria-pressed=true]{background:#141414;color:#fff}#ov .yzg .x{flex-basis:100%;border:0;font-weight:500;min-height:40px;text-decoration:underline}
 #ov.mine .kl{padding:0 20px 34px}#ov.mine .yzp.p{padding-top:0;padding-bottom:0}
-.yzp.pop{--a:#ffc83d;--i:#141414}
-/* 紅黑 */
-.yzp.red{--a:#a3170f;--b:#0c0a0a;--i:#fff;--j:#fff}.yzp.red .m .art{object-fit:cover}.yzp.red .yzb{color:#fff!important;background:#d8281b}
+.yzc.tall{aspect-ratio:.631;width:min(232px,66%);margin:0 auto}.yzc.tall .t,.yzc.tall .u{left:16px;right:16px;font-size:15px}.yzc.pearl{background:radial-gradient(circle at 10% 12%,#ffd9e8,transparent 48%),radial-gradient(circle at 92% 34%,#cfdcff,transparent 46%),radial-gradient(circle at 16% 66%,#d9f3e4,transparent 44%),radial-gradient(circle at 88% 90%,#ffe9c4,transparent 46%),#e6dcfb}
+.yzk{display:flex;justify-content:center;gap:4px;margin:16px 0 0}#ov .yzk button{min-height:44px;padding:0 13px;border:0;border-radius:99px;background:none;color:#666;font:500 14px/1 Arc,"Noto Sans TC",sans-serif}#ov .yzk button[aria-pressed=true]{color:#141414;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}.yzk+.yzs{margin-top:6px}
+/* 夜跑：直條後面的紅光 */
+.yzp.red{--a:#b8231a;--b:#0c0a0a;--i:#fff;--j:#fff}.yzp.red .m .art{object-fit:cover;object-position:88% 50%}.yzp.red .yzb{color:#fff!important;background:#d8281b}
 @media (prefers-reduced-motion:reduce){.yzc,.yzt,.yzt .q{transition:none;animation:none!important}}
