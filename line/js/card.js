@@ -27,7 +27,12 @@ function cover(c, im, W, H, z) { const k = Math.max(W / im.width, H / im.height)
 /* ---- 字沿著路線跑 ---- 每一場有自己的字和顏色。沒有路線的場次，就沿著一個 0 */
 const SKIN = [[/MATCHA|抹茶/i, 'matcha', '#b9cf63', '#12301c', 'wave'], [/Brown|伯朗/i, 'mr.brown', '#f3b51b', '#2e160a', 'stretch'], [/天母/, 'tianmu', '#ff2a1f', '#0c0c0c', 'stretch'], [/中正/, 'cks hall', '#a3a5a1', '#d8261c', 'frame', '#ff3b2b'], [/劍/, 'jiannan', '#ff6b2c', '#0c0c0c', 'spin'], [/大稻埕/, 'dadaocheng', '#7fb6e6', '#0c0c0c', 'wave'], [/圓山/, 'yuanshan', '#b5ade3', '#141414', 'spin']];
 /* 認不得的場次，用試算表的「大圖英文」當字，顏色照日期輪流 */
-const skinOf = r => { const f = SKIN.find(x => x[0].test(r.name + r.place)); if (!f) { const k = SKIN[+(r.date || '').slice(8) % SKIN.length]; return { word: (r.en || 'zero run').toLowerCase().replace(/[^a-z0-9. ]/g, '').trim().split(' ').reduce((a, w) => (a + ' ' + w).trim().length <= 13 ? (a + ' ' + w).trim() : a, '') || 'zero run', bg: k[2], ink: k[3], on: k[5] || k[2], look: k[4] }; } const flip = f[1] === 'yuanshan' && +r.date.slice(8) > 15; return { word: f[1], bg: flip ? f[3] : f[2], ink: flip ? f[2] : f[3], on: f[5] || f[2], look: flip ? 'wave' : f[4] }; };
+const skin0 = r => { const f = SKIN.find(x => x[0].test(r.name + r.place)); if (!f) { const k = SKIN[+(r.date || '').slice(8) % SKIN.length]; return { word: (r.en || 'zero run').toLowerCase().replace(/[^a-z0-9. ]/g, '').trim().split(' ').reduce((a, w) => (a + ' ' + w).trim().length <= 13 ? (a + ' ' + w).trim() : a, '') || 'zero run', bg: k[2], ink: k[3], on: k[5] || k[2], look: k[4] }; } const flip = f[1] === 'yuanshan' && +r.date.slice(8) > 15; return { word: f[1], bg: flip ? f[3] : f[2], ink: flip ? f[2] : f[3], on: f[5] || f[2], look: flip ? 'wave' : f[4] }; };
+/* 自己打的字：英文用海報那套粗體，中文用黑體最粗的。換字不換這一場的顏色和動法 */
+const skinOf = r => r.mine ? { ...skin0(r), word: r.mine } : skin0(r);
+const cjk = w => /[^\x00-\x7f]/.test(w), wideOf = w => n => cjk(w) ? zh(n, 900) : wide(n), boldOf = w => n => cjk(w) ? zh(n, 900) : bold(n);
+/* 中文算兩格，最多十二格 */
+const tidy = t => { let k = 0, o = ''; for (const ch of t.replace(/[^\p{L}\p{N} .!?'&-]/gu, '').replace(/\s+/g, ' ').replace(/^ /, '')) { k += cjk(ch) ? 2 : 1; if (k > 12) break; o += ch; } return o.toLowerCase(); };
 /* 選單大圖用的照片，每一場一張 */
 const SHOT = { matcha: 'go-any', 'mr.brown': 'st-8', tianmu: 'ban-first', 'cks hall': 'go-night', jiannan: 'go-hill', dadaocheng: 'go-sun', yuanshan: 'n-1212' };
 const shotOf = r => { const w = SKIN.find(x => x[0].test(r.name + r.place))?.[1]; return `img/${!w ? evPic(r.ev) : w === 'yuanshan' && +r.date.slice(8) > 15 ? 'da-6' : SHOT[w]}.jpg`; };
@@ -51,7 +56,7 @@ function stack_(c, L, x, y, n, color, al = 'left') { L.forEach((t, i) => txt(c, 
 /* 跑得越快，動得越快。每公里 6 分半是 1 倍 */
 const tempo = r => r.sec && r.km ? Math.max(.65, Math.min(1.7, 390 / (r.sec / r.km))) : 1;
 /* 把一個字拉到剛好這麼寬、這麼高 */
-function squash(c, w, x, y, W, H, color) { c.save(); c.font = wide(200); const m = c.measureText(w), a = m.actualBoundingBoxAscent, l = m.actualBoundingBoxLeft, ww = m.actualBoundingBoxRight + l; c.translate(x, y); c.scale(W / ww, H / a); c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(w, l, a); c.restore(); }
+function squash(c, w, x, y, W, H, color) { c.save(); c.font = wideOf(w)(200); const m = c.measureText(w), a = m.actualBoundingBoxAscent + (cjk(w) ? m.actualBoundingBoxDescent : 0), up = m.actualBoundingBoxAscent, l = m.actualBoundingBoxLeft, ww = m.actualBoundingBoxRight + l; c.translate(x, y); c.scale(W / ww, H / a); c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(w, l, up); c.restore(); }
 let warp = null;
 function drawCard(c, r, t, im, o = CARD) {
   const W = 1080, H = o.size === 'story' ? 1920 : 1350, S = H === 1920, st = o.style, K = skinOf(r), F = facts(r), x = 72, top = S ? 250 : 72, end = S ? 1590 : 1216, u = r.still ? 1 : ease((t - .02) / .66), pic = st !== 'sticker' && im;
@@ -71,7 +76,7 @@ function drawCard(c, r, t, im, o = CARD) {
     /* 字繞著照片跑。沒有照片，中間就是資訊 */
     const n = S ? 236 : 206, m = n * .5 + 14, y0 = S ? 190 : m, y1 = S ? 1730 : H - m, q = 150, R = measure(ringPath(m, y0, W - m, y1, q)), a = m + 26, b = y0 + 26;
     if (pic) { c.save(); c.beginPath(); c.rect(a, b, W - 2 * a, y1 - y0 - 52); c.clip(); const k = Math.max((W - 2 * a) / im.width, (y1 - y0 - 52) / im.height) * (1.02 + .04 * (r.still ? 1 : t)); c.drawImage(im, W / 2 - im.width * k / 2, (y0 + y1) / 2 - im.height * k / 2, im.width * k, im.height * k); c.restore(); }
-    c.font = bold(n); const one = [...K.word].reduce((s, ch) => s + c.measureText(ch).width, 0) + n * .3, reps = Math.max(1, Math.round(R.all / one)), len = K.word.length + 1, sp = (R.all / reps - one) / len; runLoop(c, R, K.word, reps, n, ink, sp, (r.still ? 0 : t) * tempo(r) * R.all / reps);
+    c.font = boldOf(K.word)(n); const one = [...K.word].reduce((s, ch) => s + c.measureText(ch).width, 0) + n * .3, reps = Math.max(1, Math.round(R.all / one)), len = [...K.word].length + 1, sp = (R.all / reps - one) / len; runLoop(c, R, K.word, reps, n, ink, sp, (r.still ? 0 : t) * tempo(r) * R.all / reps);
     const col = pic ? K.on : K.ink, xx = a + 100, ln = [`${F.day} ${F.wd}`, F.km, ...F.L];
     if (pic) { const yy = y1 - 190; stack_(c, ln, xx, yy - ln.length * 58 + 14, 57, col); txt(c, r.name, xx, yy + 8, zh(fitFont(c, r.name, W - 2 * xx, 32, n => zh(n))), col); }
     else { const cy = (y0 + y1) / 2; txt(c, F.day, W / 2, cy - 90, bold(210), col, -11, 'center'); stack_(c, [`${F.wd} ${r.time || ''}`.trim(), F.km, ...F.L], W / 2, cy + 10, 84, col, 'center'); txt(c, r.name, W / 2, cy + 40 + 86 * (2 + F.L.length), zh(fitFont(c, r.name, 560, 36, n => zh(n))), col, 0, 'center'); }
@@ -79,7 +84,7 @@ function drawCard(c, r, t, im, o = CARD) {
     /* 繞著 0 一直跑進去 */
     if (pic) { cover(c, im, W, H, 1.05); }
     const col = pic ? K.on : ink, cx = W / 2 + 10, cy = S ? 930 : H / 2 + 6, n = S ? 176 : 150, P = [], turns = pic ? .96 : 2.02; for (let i = 0; i <= 420; i++) { const v = i / 420, k = 1 - v * (pic ? 0 : .72), a = -Math.PI * .86 + v * turns * Math.PI * 2; P.push([cx + Math.cos(a) * 430 * k, cy + Math.sin(a) * (S ? 610 : 520) * k]); }
-    const R = measure(P), s = `start from ${K.word} `; c.font = bold(n); const one = [...s].reduce((a, ch) => a + c.measureText(ch).width, 0) - n * .035 * s.length, rep = Math.max(1, Math.round(R.all / one)), sp = (R.all / rep - one) / s.length - n * .035; runType(c, R, s, n, bold(n), col, r.still ? 0 : -R.all * .55 * (1 - u), r.still ? R.all : R.all * Math.min(1, .45 + u * .55), { sp });
+    const R = measure(P), s = `start from ${K.word} `; c.font = boldOf(K.word)(n); const one = [...s].reduce((a, ch) => a + c.measureText(ch).width, 0) - n * .035 * s.length, rep = Math.max(1, Math.round(R.all / one)), sp = (R.all / rep - one) / s.length - n * .035; runType(c, R, s, n, boldOf(K.word)(n), col, r.still ? 0 : -R.all * .55 * (1 - u), r.still ? R.all : R.all * Math.min(1, .45 + u * .55), { sp });
     stack_(c, [F.day, F.wd], x - 4, top + 20, 62, col); if (r.sec) stack_(c, F.L, W - x, top + 20, 62, col, 'right'); stack_(c, r.sec ? ['ZERO', F.km] : [r.time || 'ZERO', F.km], x - 4, end - 62, 62, col); txt(c, r.name, W - x, end, zh(fitFont(c, r.name, 620, 36, n => zh(n))), col, 0, 'right');
   } else if (st === 'stretch') {
     /* 一步一步：腳踩下去字壓扁，跨出去字拉長 */
@@ -88,8 +93,8 @@ function drawCard(c, r, t, im, o = CARD) {
     stack_(c, [`${F.day} ${F.wd}`, F.km], x - 4, end - 60, 72, col); stack_(c, F.L.length ? F.L : [r.time || ''], W - x, end - 60 - (F.L.length > 2 ? 73 : 0), 72, col, 'right'); txt(c, r.name, x, end + 70, zh(fitFont(c, r.name, W - 2 * x, 34, n => zh(n))), col);
   } else if (st === 'wave') {
     /* 河邊的水面：從大晃到平，最後字站穩 */
-    const amp = (r.still ? .16 : 1 - .84 * ease(t / .75)) * 120, ph = (r.still ? 1 : t) * 9 * tempo(r), y0 = pic ? end - (S ? 760 : 610) : top, y1 = end - 190 - low, col = pic ? K.on : ink, w = K.word, key = [w, H, !!pic, document.fonts.check(bold(20))].join();
-    if (!warp || warp.key !== key) { const o = h('canvas', { width: W, height: y1 - y0 + 70 }), q = o.getContext('2d'), rows = pic ? 3 : 6, rh = (y1 - y0) / rows; for (let i = 0; i < rows; i++) { q.font = bold(100); const n = 100 * (W - 2 * x - 60) / q.measureText(w).width, f = Math.min(n, rh * 1.32); q.font = bold(f); q.fillStyle = col; const ww = q.measureText(w).width; q.fillText(w, i % 2 ? W - x - 30 - ww : x + 30, rh * i + rh * .5 + f * .36); } warp = { key, o }; }
+    const amp = (r.still ? .16 : 1 - .84 * ease(t / .75)) * 120, ph = (r.still ? 1 : t) * 9 * tempo(r), y0 = pic ? end - (S ? 760 : 610) : top, y1 = end - 190 - low, col = pic ? K.on : ink, w = K.word, key = [w, H, !!pic, document.fonts.check(bold(20)), document.fonts.check(zh(20, 900), w)].join();
+    if (!warp || warp.key !== key) { const o = h('canvas', { width: W, height: y1 - y0 + 70 }), q = o.getContext('2d'), rows = pic ? 3 : 6, rh = (y1 - y0) / rows; for (let i = 0; i < rows; i++) { q.font = boldOf(w)(100); const n = 100 * (W - 2 * x - 60) / q.measureText(w).width, f = Math.min(n, rh * (cjk(w) ? .98 : 1.32)); q.font = boldOf(w)(f); q.fillStyle = col; const ww = q.measureText(w).width; q.fillText(w, i % 2 ? W - x - 30 - ww : x + 30, rh * i + rh * .5 + f * .36); } warp = { key, o }; }
     if (pic) { cover(c, im, W, H, 1.14); if (!r.still && t < .6) { const k = 1 - ease(t / .6), sc = Math.max(W / im.width, H / im.height) * 1.14, sw = W / sc, sx = (im.width - sw) / 2, sy = (im.height - H / sc) / 2; for (let yy = 0; yy < H; yy += 10) c.drawImage(im, sx + Math.sin(yy / 95 + ph) * k * 46 / sc, sy + yy / sc, sw, 11 / sc, 0, yy, W, 11); } }
     for (let yy = 0; yy < y1 - y0 + 70; yy += 4) c.drawImage(warp.o, 0, yy, W, 4, Math.sin(yy / 120 + ph) * amp + Math.sin(yy / 47 - ph * .7) * amp * .3, y0 + yy, W, 4.6);
     stack_(c, [`${F.day} ${F.wd}`, F.km], x - 4, end - 60, 72, col); stack_(c, F.L.length ? F.L : [r.time || ''], W - x, end - 60 - (F.L.length > 2 ? 73 : 0), 72, col, 'right'); txt(c, r.name, x, end + 70, zh(fitFont(c, r.name, W - 2 * x, 34, n => zh(n))), col);
@@ -110,7 +115,7 @@ function drawCard(c, r, t, im, o = CARD) {
   }
 }
 function ringPath(x0, y0, x1, y1, q) { const P = [], arc = (cx, cy, a) => { for (let i = 0; i <= 14; i++) { const v = a + i / 14 * Math.PI / 2; P.push([cx + Math.cos(v) * q, cy + Math.sin(v) * q]); } }; P.push([(x0 + x1) / 2 - 300, y0]); arc(x1 - q, y0 + q, -Math.PI / 2); arc(x1 - q, y1 - q, 0); arc(x0 + q, y1 - q, Math.PI / 2); arc(x0 + q, y0 + q, Math.PI); P.push(P[0]); return P; }
-function runLoop(c, R, word, reps, n, color, sp, off) { c.font = bold(n); let d = off, i = 0; for (let k = 0; k < reps; k++) for (const ch of word + ' ') { const w = (ch === ' ' ? n * .3 : c.measureText(ch).width) + sp; if (ch !== ' ') { const [x, y, a] = faceLoop(R, d + w / 2, w), j = i % word.length; glyph(c, ch, x, y, a + (rnd(i % 97) - .5) * .16, n, color, rnd(j * 3 + 1) > .55 ? (rnd(j) > .5 ? .12 : -.12) : 0); } d += w; i++; } }
+function runLoop(c, R, word, reps, n, color, sp, off) { c.font = boldOf(word)(n); let d = off, i = 0; for (let k = 0; k < reps; k++) for (const ch of word + ' ') { const w = (ch === ' ' ? n * .3 : c.measureText(ch).width) + sp; if (ch !== ' ') { const [x, y, a] = faceLoop(R, d + w / 2, w), j = i % word.length; glyph(c, ch, x, y, a + (rnd(i % 97) - .5) * .16, n, color, rnd(j * 3 + 1) > .55 ? (rnd(j) > .5 ? .12 : -.12) : 0); } d += w; i++; } }
 const runFrom = ev => ({ ev, en: ev.en, name: (ev.name || '').replace(/^[一二三四五六七八九十]+月跑程\s*[×xX]?\s*/, ''), date: ev.date, place: ev.place, time: ev.time, km: +ev.km || parseFloat(ev.distance) || 5, sec: 0, no: 0, route: routeOf(ev), ...tagFor(ev) });
 /* 這一場拿到的牌。第幾片，就是第幾場 */
 const tagFor = ev => { const T = tagsNow(), i = T.findIndex(x => x.id === ev.id); return i < 0 ? {} : { tag: T[i], no: i + 1, who: togNow().no }; };
@@ -136,7 +141,7 @@ async function cardVideo(r, im, say) {
 }
 async function cardImage(r, im) { const cv = h('canvas', { width: 1080, height: CARD.size === 'story' ? 1920 : 1350 }); drawCard(cv.getContext('2d'), { ...r, still: true }, 1, im); const b = await new Promise(k => cv.toBlob(k, 'image/png')); return new File([b], 'ZERO-run.png', { type: 'image/png' }); }
 async function openCard() {
-  cancelAnimationFrame(cardRAF); run = run || runNow(); const r = run; if (!r) return lay('card', h('p', { className: 'cq' }, '下一場還在排，排好就能做圖。')); if (!CARD.set) { CARD.set = 1; CARD.style = r.tag ? 'tag' : skinOf(r).look; } if (CARD.style === 'tag' && !r.tag) CARD.style = skinOf(r).look; r.no = r.no || togNow().runs || 0;
+  cancelAnimationFrame(cardRAF); run = run || runNow(); const r = run; if (!r) return lay('card', h('p', { className: 'cq' }, '下一場還在排，排好就能做圖。')); if (!CARD.set) { CARD.set = 1; CARD.style = r.tag ? 'tag' : skinOf(r).look; } if (CARD.style === 'tag' && !r.tag) CARD.style = skinOf(r).look; r.no = r.no || togNow().runs || 0; r.mine = CARD.words && CARD.mine || '';
   let im = CARD.photo; const cv = h('canvas', { width: 1080, height: CARD.size === 'story' ? 1920 : 1350, role: 'img', 'aria-label': '完跑卡預覽' }), c = cv.getContext('2d'), err = h('p', { className: 'ge', role: 'status' }), out = h('div', { className: 'cout' });
   const again = () => { const y = $('ov').scrollTop; openCard(); $('ov').scrollTop = y; }, num = (v, max, lab, f) => h('input', { type: 'text', inputMode: 'decimal', value: v, maxLength: 5, 'aria-label': lab, oninput: e => { const n = parseFloat(e.target.value); f(isFinite(n) && n >= 0 && n <= max ? n : 0); t0 = performance.now(); } });
   const mm = { m: r.sec / 60 | 0, s: Math.round(r.sec % 60) }, time = () => { r.sec = mm.m * 60 + mm.s; };
@@ -147,12 +152,13 @@ async function openCard() {
   const make = kind => async e => { const b = e.currentTarget, back = b.textContent; b.disabled = true; err.textContent = ''; try { let f = kind === 'video' ? await cardVideo(r, im, p => b.textContent = `做影片中 ${Math.round(p * 100)}%`) : null; if (!f) { if (kind === 'video') err.textContent = '這支手機做不了影片，先給你圖。'; f = await cardImage(r, im); } b.textContent = back; await give(f, b); } catch (x) { b.disabled = false; b.textContent = back; err.textContent = '沒做成功，再按一次。'; } };
   lay('card', h('div', { className: 'cv ' + CARD.style }, cv),
     h('div', { className: 'ck', role: 'group', 'aria-label': '樣式' }, looksOf(r).map(([k, n]) => h('button', { 'aria-pressed': CARD.style === k, textContent: n, onclick: () => { CARD.style = k; again(); } }))),
+    CARD.words && CARD.style !== 'tag' ? h('p', { className: 'cq cw' }, '大字寫', h('input', { type: 'text', value: CARD.mine || '', placeholder: skin0(r).word, maxLength: 24, 'aria-label': '海報上的大字', autocapitalize: 'off', oninput: async e => { if (e.isComposing) return; CARD.mine = r.mine = tidy(e.target.value).trim(); if (cjk(CARD.mine)) await document.fonts.load(zh(100, 900), CARD.mine).catch(() => {}); warp = null; t0 = performance.now(); }, oncompositionend: e => e.target.dispatchEvent(new Event('input')), onchange: e => { e.target.value = CARD.mine; } }), h('small', { textContent: '名字、綽號、一句英文都可以，中文最多六個字。' })) : null,
     ['sticker', 'tag'].includes(CARD.style) ? null : h('div', { className: 'ph', role: 'group', 'aria-label': '照片' }, h('button', { textContent: '自拍一張', onclick: () => selfie.click() }), h('button', { textContent: '選照片', onclick: () => file.click() }), h('button', { 'aria-pressed': !CARD.photo, textContent: '只放資訊', onclick: () => { CARD.photo = null; again(); } })),
     daysTo(r.date) > 0 || CARD.style === 'tag' ? null : h('p', { className: 'cq' }, '我跑了', num(r.km, 99, '公里', n => { r.km = n; }), '公里，花了', num(mm.m || '', 999, '分', n => { mm.m = n; time(); }), '分', num(mm.s || '', 59, '秒', n => { mm.s = n; time(); }), '秒。'),
     h('div', { className: 'cb' }, CARD.style === 'sticker' ? h('button', { className: 'go', textContent: '拿貼紙', onclick: make('image') }) : [h('button', { className: 'go', textContent: '分享會動的', onclick: make('video') }), h('button', { textContent: '分享圖片', onclick: make('image') })],
       h('button', { textContent: CARD.size === 'story' ? '改成貼文大小' : '改成限動大小', onclick: () => { CARD.size = CARD.size === 'story' ? 'post' : 'story'; again(); } })), selfie, file, err, out,
     h('p', { className: 'cs2', textContent: CARD.style === 'sticker' ? '背景是透明的，存起來疊在自己的限動上。' : CARD.style === 'tag' ? '從 0 數到你的第幾場，再把這一天刻上去。' : '跑得越快，字動得越快。照片只在你的手機裡處理，不會傳出去。' }));
-  await cardFonts(r); if (r.tag) await tagReady(r);
+  await cardFonts(r); if (cjk(r.mine)) await document.fonts.load(zh(100, 900), r.mine).catch(() => {}); if (r.tag) await tagReady(r);
   let t0 = performance.now(); const still = matchMedia('(prefers-reduced-motion:reduce)').matches; const tick = n => { if (!cv.isConnected) return; const t = still ? 1 : Math.min(1, (n - t0) / 1000 / CARD.sec); drawCard(c, r, t, im); if (!still && n - t0 > (CARD.sec + 1.2) * 1000) t0 = n; cardRAF = requestAnimationFrame(tick); }; cardRAF = requestAnimationFrame(tick);
 }
 DOORS.card = a => { if (a !== 'keep') { run = null; CARD.set = 0; } openCard(); };

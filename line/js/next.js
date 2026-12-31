@@ -24,12 +24,21 @@ async function drawMenu(cv, u) {
 }
 const ymd2 = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 /* 報到完，牌直接在這裡刻。看完只有一件事：分享 */
+/* 刻在牌上的那句話，也可以自己寫。邊打邊看刻起來的樣子 */
+let inOwn = '';
+function ownLine() {
+  const box = $('ov').querySelector('.cm'), ev = LIVE.today, r = ev && runFrom(ev), see = h('div', { className: 'os' }), inp = h('input', { type: 'text', maxLength: 12, value: inOwn, placeholder: '自己寫一句', 'aria-label': '自己寫一句，最多 12 個字' }), left = h('small'), row = h('label', { className: 'own' }, inp, left);
+  const paint = () => { const t = inOwn = inp.value.replace(/\s+/g, ' ').trimStart(); left.textContent = t ? `${[...t].length}／12` : ''; row.classList.toggle('on', !!t); if (t) { inMood = 'own'; box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', false)); } else if (inMood === 'own') inMood = null; see.replaceChildren(...(t && r ? [tagCanvas('back', { name: r.name, date: r.date, km: r.km, line: t.trim() }, togNow().no, 260, '刻起來的樣子'), h('p', { textContent: '刻起來會長這樣。分享的時候別人也看得到。' })] : [])); };
+  inp.oninput = e => { if (!e.isComposing) paint(); }; inp.addEventListener('compositionend', paint); box.addEventListener('click', e => { if (e.target.closest('button')) { inp.value = inOwn = ''; row.classList.remove('on'); left.textContent = ''; see.replaceChildren(); } });
+  box.append(row); box.after(see); if (inOwn) paint();
+}
+CARD.words = true;
 const openInOld = openIn;
 openIn = function (done, fresh) {
-  if (!done) return openInOld(); $('ov').onkeydown = e => { if (e.key === 'Escape') shut(); };
+  if (!done) { openInOld(); return ownLine(); } $('ov').onkeydown = e => { if (e.key === 'Escape') shut(); };
   const T = tagsNow(), t = T.find(x => x.id === LIVE.today?.id) || T.at(-1); if (!t) return openInOld(done, fresh);
-  const no = togNow().no, n = T.indexOf(t) + 1, m = LIVE.moodMine ?? 0, same = Math.max(0, (LIVE.moods[m] || 1) - 1), next = LADDER.find(l => n < l[0]), hero = h('div', { className: 'kh' }, h('b', { className: 'kn', textContent: n, 'aria-hidden': 'true' }), h('div', { className: 'kg' })), stage = hero.lastChild;
-  lay('secret tagv', hero, h('div', { className: 'xh' }, h('h3', { textContent: `第 ${n} 場。` }), h('p', { textContent: same ? `${MOODS[m]}。今天有 ${same} 個人跟你一樣。` : MOODS[m] + '。' })),
+  const no = togNow().no, n = T.indexOf(t) + 1, m = LIVE.moodMine ?? 0, own = m === 'own', same = own ? 0 : Math.max(0, (LIVE.moods[m] || 1) - 1), next = LADDER.find(l => n < l[0]), hero = h('div', { className: 'kh' }, h('b', { className: 'kn', textContent: n, 'aria-hidden': 'true' }), h('div', { className: 'kg' })), stage = hero.lastChild;
+  lay('secret tagv', hero, h('div', { className: 'xh' }, h('h3', { textContent: `第 ${n} 場。` }), h('p', { textContent: own ? t.line : same ? `${MOODS[m]}。今天有 ${same} 個人跟你一樣。` : MOODS[m] + '。' })),
     h('div', { className: 'xf nx' }, xgo('分享這片牌', () => shareTag(t)), xgo('看我全部的牌', () => { tagAt = null; open_('tag'); }, 'w'), next ? h('p', { textContent: `再 ${next[0] - n} 場，${WIN[next[1]]}。` }) : null));
   Promise.all([loadThree(), tagFonts(t.name + (t.line || ''))]).then(() => { if (stage.isConnected) hang3(stage, { tone: metalOf(t.km), back: drawBack(t, no), front: drawFront(no), fresh }); }).catch(() => stage.append(h('div', { className: 'k2' }, tagCanvas('back', t, no, 560, t.name))));
 };
