@@ -163,4 +163,4 @@ async function openCard() {
 }
 DOORS.card = a => { if (a !== 'keep') { run = null; CARD.set = 0; } openCard(); };
 /* 從跑牌那頁來：拿哪一片，就做哪一片 */
-const shareTag = t => { const ev = events().find(e => e.id === t.id) || { id: t.id, name: t.name, date: t.date, km: t.km, place: '' }; run = runFrom(ev); CARD.set = 0; open_('card', 'keep'); };
+let shareTag = t => { const ev = events().find(e => e.id === t.id) || { id: t.id, name: t.name, date: t.date, km: t.km, place: '' }; run = runFrom(ev); CARD.set = 0; open_('card', 'keep'); };
