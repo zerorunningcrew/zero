@@ -20,8 +20,8 @@ const PASS = { c: 0, p: 0, s: 0 }, PAL_ = [['#e5e3db', '#141414', '#ff1a1a', '�
 const HARD_EN = ['', 'EASY', 'MEDIUM', 'HARD'], HARD = km => km <= 5.5 ? [1, '輕鬆'] : km <= 8 ? [2, '一般'] : [3, '有點累'], pic_ = {}, img_ = f => pic_[f] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = f; });
 const F_ = (s, w = 900) => `${w} ${s}px Archivo,"Noto Sans TC",sans-serif`, FT = (s, w = 900) => `${w} ${s}px "Noto Sans TC",sans-serif`;
 const logo_ = (x, lg, X, Y, w, col) => { const t = h('canvas', { width: 900, height: Math.round(900 * lg.height / lg.width) }), q = t.getContext('2d'); q.drawImage(lg, 0, 0, t.width, t.height); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, 900, t.height); x.drawImage(t, X, Y, w, w * t.height / 900); };
-/* 圓框 QR：白底圓圈，外面一圈線 */
-const qr_ = (x, qr, X, Y, r, col) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.strokeStyle = col; x.lineWidth = 7; x.beginPath(); x.arc(X, Y, r - 3, 0, 7); x.stroke(); const s = Math.round(r * 1.3 / qr.width) >= 1 ? r * 1.3 : r * 1.3; x.imageSmoothingEnabled = false; x.drawImage(qr, X - s / 2, Y - s / 2, s, s); x.imageSmoothingEnabled = true; };
+/* QR：白底，一點點圓角。X、Y 是中心，r 是半邊長 */
+const qr_ = (x, qr, X, Y, r) => { x.fillStyle = '#fff'; x.beginPath(); x.roundRect(X - r, Y - r, r * 2, r * 2, r * .13); x.fill(); const s = r * 1.72; x.imageSmoothingEnabled = false; x.drawImage(qr, X - s / 2, Y - s / 2, s, s); x.imageSmoothingEnabled = true; };
 async function drawPass(ev) {
   const [bg, ink, win] = PAL_[PASS.c], [im, qr, lg] = await Promise.all([PASS.p === 2 ? img_(PASS.own) : img_('img/' + PIC_[PASS.p][0]), img_('img/qr-try.png'), img_('img/zero-logo.png'), document.fonts.load(F_(60), 'THURSDAY'), document.fonts.load(FT(60), '地點時間距離難度圓山捷運站週四一般輕鬆下班後的夜跑第一次來也可以掃我一起跑'), document.fonts.load(FT(40, 500), '地點時間距離難度下班後的夜跑')]);
   const c = h('canvas', { width: 1000, height: 1640 }), x = c.getContext('2d'), d = md(ev.date), [lv, word] = HARD(+ev.km || 7); x.fillStyle = bg; x.fillRect(0, 0, 1000, 1640);
@@ -32,9 +32,9 @@ async function drawPass(ev) {
   x.fillStyle = ink; x.textBaseline = 'alphabetic'; x.letterSpacing = '-3px'; x.font = F_(90); ['THURSDAY', 'NIGHT RUN.'].forEach((s, i) => x.fillText(s, 60, 1016 + i * 84)); x.letterSpacing = '0px';
   const kv = (k, v, a, b) => { x.font = FT(27, 500); x.fillText(k, a, b); const w = x.measureText(k).width; x.font = FT(50); x.fillText(v, a + w + 18, b); };
   kv('地點', ev.place, 60, 1200); kv('時間', `${d.s}（${d.w.replace('週', '')}）${ev.time}`, 200, 1282); x.font = FT(27, 500); x.fillText('距離', 660, 1164); x.font = F_(120); x.letterSpacing = '-5px'; x.fillText(ev.distance, 728, 1202); x.letterSpacing = '0px';
-  qr_(x, qr, 208, 1452, 150, ink); x.fillStyle = x.strokeStyle = ink;
-  x.font = FT(27, 500); x.fillText('難度', 396, 1400); for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(490 + i * 46, 1391, 16, 0, 7); x.lineWidth = 4; i < lv ? x.fill() : x.stroke(); } x.font = FT(50); x.fillText(word, 630, 1409);
-  x.font = FT(34, 500); x.fillText('下班後的夜跑，第一次來也可以。', 396, 1474); x.font = FT(34, 900); x.fillText('掃我，一起跑', 396, 1572); x.textAlign = 'right'; x.font = F_(60); x.fillText('012', 940, 1576); x.textAlign = 'left'; return c;
+  qr_(x, qr, 184, 1464, 124); x.fillStyle = x.strokeStyle = ink;
+  x.font = FT(27, 500); x.fillText('難度', 348, 1380); for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(442 + i * 46, 1371, 16, 0, 7); x.lineWidth = 4; i < lv ? x.fill() : x.stroke(); } x.font = FT(50); x.fillText(word, 582, 1389);
+  x.font = FT(34, 500); x.fillText('下班後的夜跑，第一次來也可以。', 348, 1460); x.font = FT(34, 900); x.fillText('掃我，一起跑', 348, 1584); x.textAlign = 'right'; x.font = F_(60); x.fillText('012', 940, 1584); x.textAlign = 'left'; return c;
 }
 const E7q = () => { const e = E7(); return { ...e, distance: e.distance || '7K' }; };
 /* 貼紙款：整張照片，字一張一張貼上去 */
@@ -48,8 +48,8 @@ async function drawStick(ev) {
   bend(`${d.s} ${DAY_(ev)} ${ev.time} ZERO RUNNING CREW`, 500, 1010, 850, -.03, 46, A); x.save(); x.translate(842, 372); x.rotate(.1); x.drawImage(t, -120, -120 * t.height / 900, 240, 240 * t.height / 900); x.restore();
   put(W_ + (/捷運站/.test(ev.place) ? ' MRT' : ''), 262, 770, 50, -.16, B); bend('FIRST TIME? COME.', 716, 1010, 300, 0, 40, B);
   put('SEE YOU', 330, 925, 128, -.07, A, .42); put(LONG, 500, 1086, LONG.length > 7 ? 146 : 166, -.07, A, .42); put(ev.distance, 850, 1260, 130, .12, B, .5); put(HARD_EN[HARD(+ev.km || 7)[0]], 628, 1296, 52, -.05, A); put('012', 868, 1424, 60, -.08, A); put('NO TIME', 672, 1530, 44, .03, B);
-  /* 圓徽章：QR 在中間，字繞一圈 */
-  x.fillStyle = A[0]; x.beginPath(); x.arc(246, 1400, 206, 0, 7); x.fill(); qr_(x, qr, 246, 1400, 146, '#fff'); x.fillStyle = A[1]; x.font = F_(36); const S = 'SCAN ME / RUN WITH US / ', w1 = [...S].map(q => x.measureText(q).width), al = w1.reduce((a, b) => a + b, 0), gp = (2 * Math.PI * 172 - al) / S.length; let an = -1.9; [...S].forEach((q, i) => { const st = (w1[i] + gp) / 172; an += st / 2; x.save(); x.translate(246 + Math.sin(an) * 172, 1400 - Math.cos(an) * 172); x.rotate(an); x.fillText(q, 0, 2); x.restore(); an += st / 2; }); return c;
+  /* QR 貼紙：一點點圓角 */
+  x.save(); x.translate(232, 1398); x.rotate(-.06); x.fillStyle = A[0]; x.beginPath(); x.roundRect(-164, -164, 328, 392, 24); x.fill(); qr_(x, qr, 0, 0, 138); x.fillStyle = A[1]; x.font = F_(44); x.fillText('SCAN ME', 0, 184); x.restore(); return c;
 }
 const DAY_ = ev => ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new RD(ev.date + 'T12:00:00').getDay()], drawNow = ev => PASS.s ? drawStick(ev) : drawPass(ev);
 async function pass() { const c = await drawNow(E7q()); return h('img', { src: c.toDataURL('image/jpeg', .9), alt: '1/7 圓山的卡，7K，難度一般，有 QR code' }); }
@@ -115,6 +115,7 @@ DOORS.pal = () => { esc(); const e = E7(), d = md(e.date), say = h('div', { clas
   const slot = h('div', { className: 'zfx' }); pass().then(im => slot.replaceChildren(h('div', { className: 'cd' }, im), h('div', { className: 'f' }, btn('我要參加', () => flash('朋友按這裡：加好友，就報名好了'), 'k'))));
   lay('zpal', h('div', { className: 'tp' }, h('h3', { textContent: '揪誰一起？' })), h('div', { className: 'zpv' }, say, slot), L, h('div', { className: 'ztx' }, btn('傳給朋友', () => LIVE.share(), 'zgo'), h('p', { textContent: '朋友按「我要參加」，或直接掃卡上的 QR，加 ZERO 好友就報名好了。' }))); pick(ME_.pal); };
 DOORS.invite = DOORS.pal;
+const about0 = DOORS.about; DOORS.about = a => { about0(a); if (ME_.joined) [...$('ov').querySelectorAll('.xb')].filter(x => x.textContent === '報名').forEach(x => { x.textContent = '看我的卡'; x.onclick = () => open_('ticket'); }); };
 
 /* 「我的」裡面那張票，跟號碼布用同一張 */
 const mine0 = DOORS.mine, swap = () => { const t = $('ztk'); if (!t || t.dataset.z) return; t.dataset.z = 1; if (soonEvent()?.id !== E7().id) return t.remove(); const hd = (e, z) => h('h3', { className: 'yzh' }, h('b', { lang: 'en', textContent: e }), h('span', { textContent: z }));
@@ -124,7 +125,7 @@ new MutationObserver(() => { if ($('ov').classList.contains('mine')) swap(); }).
 DOORS.mine = a => { mine0(a); swap(); };
 
 /* 選單：a 照片、b 可愛、c 日系、d 貼紙、e 糖果 */
-let KIND_ = Q0.get('m') || 'a';
+let KIND_ = Q0.get('m') || 'c';
 const Z1 = [[0, 250, 2500, 780, 'hero'], [0, 1036, 832, 650, '揪朋友', 'pal'], [834, 1036, 832, 650, 'TAG', 'tag'], [1668, 1036, 832, 650, '馬拉松', 'races']], Z2 = [[0, 250, 1315, 1436, '我的', 'mine'], [1317, 250, 1183, 474, '認識 ZERO', 'about'], [1317, 726, 1183, 482, '跑步知識', 'know'], [1317, 1210, 1183, 476, '想合作', 'brand']];
 const B1 = [[0, 240, 2500, 705, 'hero'], [0, 950, 925, 736, '揪朋友', 'pal'], [930, 950, 715, 736, 'TAG', 'tag'], [1650, 950, 850, 736, '馬拉松', 'races']], B2 = [[0, 240, 1525, 1446, '我的', 'mine'], [1530, 240, 970, 715, '想合作', 'brand'], [1530, 960, 970, 726, '認識 ZERO', 'about']];
 const C1 = [[0, 250, 1230, 860, 'hero'], [1230, 0, 1270, 1010, 'TAG', 'tag'], [0, 1110, 1230, 576, '揪朋友', 'pal'], [1230, 1010, 1270, 676, '馬拉松', 'races']], C2 = [[0, 250, 1300, 1436, '我的', 'mine'], [1300, 330, 1200, 430, '認識 ZERO', 'about'], [1300, 760, 1200, 420, '跑步知識', 'know'], [1300, 1180, 1200, 506, '想合作', 'brand']];
@@ -136,7 +137,7 @@ function paint() {
   const [img, say, go] = ME_.here ? ['after', '看我的 TAG', () => open_('tag')] : k === 'day' ? ['day', '我到了', () => open_('scan')] : ME_.joined ? [k === 'eve' ? 'eve' : 'mine', '我的卡', () => open_('ticket')] : [k === 'eve' ? 'eve0' : 'soon', '我要參加', () => join()];
   const at = (x, y, w, hh, t, f) => h('button', { 'aria-label': t, onclick: f, style: `left:${x / 25}%;top:${y / 16.86}%;width:${w / 25}%;height:${hh / 16.86}%` }), p = ME_.page, zone = ZONE[KIND_][p - 1], tb = TABS[KIND_] || [[0, 1250], [1250, 1250]];
   $('menu').replaceChildren(h('img', { src: `menu/v1/${KIND_}-${p === 1 ? img : 'zero'}.jpg?v=3`, alt: '' }), ...zone.map(([x, y, w, hh, t, d]) => at(x, y, w, hh, d ? t : say, d ? () => open_(d) : go)), ...['活動', 'ZERO'].map((n, i) => at(tb[i][0], 0, tb[i][1], 245, n, () => { ME_.page = i + 1; paint(); })));
-  document.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === NOW)); document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === KIND_));
+  document.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === NOW)); document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === KIND_)); document.querySelector('.ap').dataset.look = KIND_;
 }
 document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { KIND_ = b.dataset.k; ME_.page = 1; home(); });
 /* 馬拉松：上面兩顆，21 和 42，按了就只看那個距離，再按一次看全部 */
@@ -145,11 +146,12 @@ new MutationObserver(() => { const o = $('ov'), say = o.querySelector(':scope > 
 /* 換日子，LINE 自己傳的話 */
 function daily() {
   run_++; $('ln').replaceChildren(); ME_.page = 1;
-  if (NOW === '2027-01-04') bot(Q0.get('from') && !ME_.joined ? ['你朋友揪你一起跑。\n1/7 週四 20:00，圓山捷運站，7K。\n按下面的「我要參加」就好，不用填資料。'] : ['嗨，這裡是 ZERO。\n下一場 1/7 週四，圓山捷運站，20:00，7K。\n想來就按下面的「我要參加」。']);
-  if (NOW === '2027-01-06') bot(ME_.joined ? [fx('go-night', '明天見', '20:00 圓山捷運站', '帶跑鞋、水、手機。\n現場掃工作人員的貼紙就報到了。', btn('這次不去了', quit), btn('會到', e => { ME_.sure = true; save(); e.target.disabled = true; e.target.textContent = '好，明天見'; buzz(30); }, 'k'))] : ['明天 20:00 圓山，還可以報名。']);
+  if (NOW === '2027-01-04') bot(Q0.get('from') && !ME_.joined ? ['你朋友揪你一起跑。\n1/7 週四 20:00，圓山捷運站，7K。\n按下面的「我要參加」就好，不用填資料。'] : ['嗨，這裡是 ZERO。\n一個人來也可以，我們一起從零開始跑。', fx('go-night', '', '週四見', '1/7　20:00　7K\n圓山捷運站', btn('集合資訊', () => open_('event')), btn(ME_.joined ? '我的卡' : '我要參加', () => join(), 'k'))]);
+  if (NOW === '2027-01-06') bot(ME_.joined ? [fx('go-night', '', '明天見', '20:00　圓山捷運站\n帶跑鞋、水、手機。\n現場掃工作人員的貼紙就報到了。', btn('這次不去了', quit), btn('會到', e => { ME_.sure = true; save(); e.target.disabled = true; e.target.textContent = '好，明天見'; buzz(30); }, 'k'))] : ['明天 20:00 圓山，還可以報名。']);
   if (NOW === '2027-01-07') bot(['今天 20:00，圓山捷運站。\n到了按下面的「我到了」。']);
-  if (NOW === '2027-01-08') { if (!ME_.here) { ME_.here = ME_.joined = true; give(); save(); } bot([`昨天那場刻好了，這是你的第 ${LIVE.tog.tags.length} 場。`, fx('n-all', '照片好了', '昨天的照片', '去找自己。', btn('看照片', () => flash('正式版會打開那一場的相簿'), 'k')), '下一場 1/14 週四，中正紀念堂，20:00。']); }
+  if (NOW === '2027-01-08') { if (!ME_.here) { ME_.here = ME_.joined = true; give(); save(); } bot([`昨天那場刻好了，這是你的第 ${LIVE.tog.tags.length} 場。`, fx('n-all', '', '照片好了', '昨天的照片，去找自己。', btn('看照片', () => flash('正式版會打開那一場的相簿'), 'k')), '下一場 1/14 週四，中正紀念堂，20:00。']); }
 }
+if (Q0.has('clean')) document.body.classList.add('clean');
 const save = () => { try { sessionStorage.setItem(KEYS, JSON.stringify([NOW, ME_])); } catch (e) {} };
 document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { NOW = b.dataset.d; if (NOW < '2027-01-07') { ME_.here = false; ME_.line = ''; LIVE.tog.tags = OLD.slice(); LIVE.tog.runs = 2; } save(); home(); daily(); paint(); });
 $('re').onclick = () => { Object.assign(ME_, { joined: false, sure: false, here: false, page: 1, line: '', pal: 0 }); NOW = '2027-01-04'; LIVE.tog.tags = OLD.slice(); LIVE.tog.runs = 2; LIVE.tog.got = {}; save(); home(); daily(); };
